@@ -2,10 +2,11 @@
   const box = $('#dreamBox');
   const input = $('#dreamText');
   const flight = $('#flight');
-  const page = $('.page');
+  const page = $('.site');
+  let opener;
   $('#fireworks').setAttribute('aria-label','Bắn pháo hoa');
   $('#fireworks').title='Bắn pháo hoa';
-  $('#dream').onclick = () => box.showModal();
+  $('#dream').onclick = () => { opener=document.activeElement; box.showModal(); };
   $('#cancelDream').onclick = () => box.close();
   box.onclose = () => { input.value=''; input.setCustomValidity(''); };
   input.oninput = () => input.setCustomValidity('');
@@ -19,7 +20,7 @@
     flight.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
     flight.querySelector('p').textContent='';
     page.inert=false;
-    $('#dream').focus({preventScroll:true});
+    opener.focus({preventScroll:true});
     if(celebrate && !reduced.matches){
       launch(w*.5,h*.18,0,1);
       launch(w*.24,h*.24,180,0);

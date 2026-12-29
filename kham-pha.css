@@ -1,0 +1,83 @@
+.drum{
+  position:absolute;pointer-events:none;z-index:-1;left:25%;top:44%;
+  width:min(60vw,85vh);aspect-ratio:1;transform:translate(-50%,-50%);
+  border:4px double #ffc964;border-radius:50%;opacity:.13;
+  background:repeating-conic-gradient(#ffc964 0 1deg,transparent 1deg 4deg);
+  mask-image:radial-gradient(closest-side,transparent 68%,black 68% 69%,transparent 69% 75%,black 75% 87%,transparent 87% 93%,black 93%)
+}
+.scene{transition:translate .6s ease-out}
+.actions button{box-shadow:inset 0 1px 1px #fff6bb,0 4px 0 #7c2307,0 9px 20px #39000066}
+.discover,.quick a{color:#ffe4a4;text-decoration:none;font:bold 14px Arial}
+.discover{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;padding:12px 20px;border-radius:30px;background:#540107cc;border:1px solid #ffcc7055}
+#explore{
+  text-align:center;padding:clamp(50px,8vw,100px) max(4vw,env(safe-area-inset-left)) 20px;
+  background:radial-gradient(ellipse at 50% 48%,#b5130c,transparent 72%),linear-gradient(#490006,#790407 70%,#510005);
+  border-top:1px solid #ffcc7055
+}
+.season{color:#ffcb79;letter-spacing:.22em;font:bold 12px Arial;text-transform:uppercase;margin:0}
+#explore h2,.festival h2{font:italic bold clamp(32px,5vw,62px)/1.1 "Times New Roman",serif;color:#ffdf97;margin:12px 0 36px}
+.activities{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,24px);max-width:980px;margin:auto}
+.activities button{
+  display:flex;flex-direction:column;justify-content:start;align-items:center;
+  color:#ffe7b6;font:bold clamp(17px,2vw,25px)/1.18 "Times New Roman",serif;
+  background:radial-gradient(ellipse at top,#b92815,#730206 85%);
+  text-wrap:balance;padding:18px 6px 25px;border:1px solid #ffbd58a8;border-radius:26px 6px;
+  box-shadow:inset 0 0 0 5px #740305,inset 0 0 0 6px #ffc66a44,0 12px 24px #44000066
+}
+.art{display:block;width:min(72%,185px);aspect-ratio:1;background:url(./trai-nghiem.webp) 0 0/300% 200% no-repeat;transition:transform .35s}
+.art1{background-position:50% 0;clip-path:inset(0 0 4%)}.art2{background-position:100% 0}
+.art3{background-position:0 100%}.art4{background-position:50% 100%}.art5{background-position:100% 100%}
+footer{position:static;background:#510005;padding:40px 0 max(24px,env(safe-area-inset-bottom))}
+.quick{display:none}
+.festival{
+  position:fixed;inset:0;margin:auto;width:min(94%,450px);max-height:94dvh;
+  background:radial-gradient(ellipse at top,#b8230d,#670207 78%);color:#ffedc7;
+  border:1px solid #fbc16c;border-radius:26px;padding:34px 20px 24px
+}
+.festival form button{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;justify-content:center;font-size:24px}
+.festival .season{font-size:11px}
+.festival h2{font-size:31px;margin:18px auto}
+.festival p:not(.season){margin:12px auto;font:16px/1.45 Arial}
+.festival [role=status]{min-height:4.35em;max-width:340px}
+.festival .art{margin:auto;width:min(55%,23dvh);transform-origin:center bottom}
+.play{background:linear-gradient(120deg,#ffbd51,#fff2bb,#ffc65e);color:#710608;min-width:180px;justify-content:center;margin:14px auto}
+.play:disabled{opacity:.7}
+.rim{position:relative;width:min(85%,32dvh);margin:26px auto 18px;aspect-ratio:1}
+.rim:after{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);border:14px solid transparent;border-top:32px solid #fff6bc;filter:drop-shadow(0 2px 2px #650000)}
+.wheel{position:absolute;inset:0;border-radius:50%;border:6px double #ffd470;box-shadow:0 7px 14px #420000aa;background:repeating-conic-gradient(from -22.5deg,#b2140a 0 45deg,#ffcf74 45deg 90deg)}
+.wheel:after{content:"✦";position:absolute;inset:38%;border-radius:50%;display:grid;place-items:center;background:#8f0906;border:3px solid #ffdc82;font-size:24px}
+.wheel span{position:absolute;inset:0;padding-top:12%;font:bold clamp(14px,2.5dvh,20px) "Times New Roman",serif}
+.wheel span:nth-child(even){color:#770507}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dates span{font:bold 13px Arial;padding:6px 0;color:#ffd07e}
+.dates button{display:block;padding:6px 0;border:1px solid transparent;border-radius:9px;background:#53000580;font-size:16px}
+.dates small{display:block;font-size:11px;opacity:.82;margin-top:3px}
+.dates .holiday{border-color:#ffbf5b}
+.dates [aria-pressed=true]{background:#ffda82;color:#710407}
+@media(max-width:740px){
+  .drum{left:50%;top:25%;width:96vw}
+  .activities{grid-template-columns:repeat(2,1fr)}
+  .activities button{padding:12px 8px 18px}
+  .quick.visible{display:flex;align-items:center;justify-content:space-evenly;position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,390px);background:#500004f5;border:1px solid #e7ab59;border-radius:36px;z-index:10;box-shadow:0 4px 20px #38000088}
+  .quick button,.quick a{background:none;border:none;font-size:14px;color:#ffda8b;padding:15px 10px}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .festival{width:100%;max-width:100%;max-height:100dvh;min-height:100dvh;border-radius:0;padding:calc(50px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+  .festival[open]{display:flex;flex-direction:column;justify-content:safe center}
+  .festival .art,.festival .rim{flex-shrink:0;margin-block:14px}
+  .festival form button{top:calc(10px + env(safe-area-inset-top))}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .discover{left:auto;right:10px;transform:none;padding:8px}
+  .rim{width:210px}
+  .festival .art{width:120px}
+}
+@media(prefers-reduced-motion:reduce){.scene{translate:none!important;transition:none}}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .scene{scale:1.025}
+  .activities button:hover .art{transform:translateY(-5px) rotate(-3deg)}
+  .seen .activities button,.festival[open]{animation:unfold .45s ease-out}
+  .brush{animation:goldLight 5s ease-in-out infinite}
+  @keyframes unfold{from{opacity:0;translate:0 24px}}
+  @keyframes goldLight{50%{filter:drop-shadow(0 0 9px #ffc04388) brightness(1.13)}}
+}

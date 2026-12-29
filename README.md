@@ -24,6 +24,8 @@ Bạn có thể tải ảnh PNG kích thước **1080 × 1350 px**. Nút **Chia 
 - **Lì xì may mắn** cho bạn chọn một trong sáu bao Phúc, Lộc, Thọ, An, Tài và Hỷ để nhận một trong 18 lời chúc cùng số tiền tượng trưng. Không có giao dịch tiền thật.
 - **Mỗi ngày một lượt** trên mỗi trình duyệt và từng địa chỉ website. Mở lại trong ngày để xem kết quả cũ. Lượt mới bắt đầu lúc 0 giờ theo giờ Việt Nam. Kết quả lưu trong bộ nhớ trình duyệt. Nếu bạn xóa dữ liệu trang hoặc chặn lưu trữ, giới hạn có thể mất khi tải lại.
 - **Thả đèn ước nguyện** để ngắm điều ước bay lên cùng 20 đèn trời. Nội dung chỉ hiển thị trên thiết bị và không được lưu.
+- **Khám phá Tết Việt** tập hợp sáu hoạt động. Bạn có thể gieo quẻ để nhận một lời nhắn, quay vòng quay để nhận lời chúc hoặc xem lịch Tết. Các trò chơi chỉ mang tính giải trí.
+- **Lịch Tết** hiển thị năm tuần từ 25/01 đến 28/02/2027. Chọn ngày để xem ngày âm và dịp lễ tương ứng. Dữ liệu cố định cho Tết Đinh Mùi, đối chiếu với [lịch âm tháng 2/2027](https://lichxinh.com/blog/lich-am-thang-2-2027).
 - **Bắn pháo hoa** bằng nút ở góc trên hoặc chạm vào nền để chọn vị trí nổ.
 - **Bật hoặc tắt nhạc** bằng nút loa. Trang thử phát nhạc khi mở. Nếu trình duyệt chặn tự phát, hãy chạm vào trang hoặc nhấn nút loa.
 

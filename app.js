@@ -19,7 +19,7 @@ function tick() {
       const next = String(v).padStart(2,'0');
       if (digits[i].textContent === next) return;
       digits[i].textContent = next;
-      if (!reduced.matches) digits[i].animate([{opacity:.45,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],260);
+      if (!reduced.matches) digits[i].animate([{opacity:.4,transform:'perspective(180px) rotateX(-85deg)'},{opacity:1,transform:'none'}],260);
     });
   setTimeout(tick, 1000 - Date.now()%1000);
 }
@@ -299,16 +299,21 @@ function celebrateFortune(){
   }
 }
 let lastMove = 0;
-window.addEventListener('pointermove',e=>{
-  if(reduced.matches || e.pointerType!=='mouse' || modal.open || e.timeStamp-lastMove<18) return;
+$('.page').addEventListener('pointermove',e=>{
+  if(reduced.matches || document.querySelector("dialog[open]") || e.timeStamp-lastMove<18) return;
   lastMove=e.timeStamp;
+  if(e.pointerType==='mouse'){
+    $('.scene').style.translate=((e.clientX/w-.5)*8)+'px '+((e.pageY/h-.5)*6)+'px';
+  }
   trail.push({x:e.pageX,y:e.pageY,t:performance.now(),drift:random()-.5});
 });
+let heroVisible=true;
+new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;}).observe($('.page'));
 let ambientFrame,previous=0;
 function ambient(now){
   if (reduced.matches) return;
   ambientFrame=requestAnimationFrame(ambient);
-  if(now-previous<(lightMode?48:30) || document.querySelector('dialog[open]') || $('.page').inert) return;
+  if(!heroVisible || now-previous<(lightMode?48:30) || document.querySelector('dialog[open]') || $('.site').inert) return;
   previous=now;
   const t=now/1000;
   sky.clearRect(0,0,w,h);
@@ -356,7 +361,7 @@ function toggleMotion(){
 let shells=[],frame=0;
 let backgroundShells=[],nextLaunch=0,launchIndex=0;
 function autoFireworks(now){
-  if(document.querySelector("dialog[open]") || document.querySelector(".page").inert || shells.length) return;
+  if(document.querySelector("dialog[open]") || document.querySelector(".site").inert || shells.length) return;
   if(now>=nextLaunch){
     const spots=compact.matches
       ? [[.9,.17],[.12,.58],[.09,.16],[.88,.68]]
@@ -371,10 +376,26 @@ function autoFireworks(now){
   paintShells(sky,backgroundShells,now);
   sky.restore();
 }
+// Unit coordinates for the three finale shapes.
+const yearDots=[];
+const two=['111','001','111','100','111'];
+const zero=['111','101','101','101','111'];
+const seven=['111','001','010','010','010'];
+[two,zero,two,seven].forEach((digit,n)=>digit.forEach((row,y)=>{
+  [...row].forEach((bit,x)=>{if(bit==='1')yearDots.push([(4*n+x-7)/7,(y-2)/7]);});
+}));
 function launch(x,y,delay=0,kind=0,automatic=false){
   const radius=automatic ? Math.min(w*.23,h*.17) : Math.min(w*.36,h*.29)*(random()*.34+.75);
   const tint=automatic ? [0,1,4][kind] : Math.floor(random()*lights.length);
-  const sparks=Array.from({length:lightMode?45:w<600?68:108},(_,i)=>{
+  const count=kind===5?yearDots.length:lightMode?45:w<600?68:108;
+  const sparks=Array.from({length:count},(_,i)=>{
+    if(kind>=3){
+      const t=tau*i/count;
+      const r=.72+.25*Math.cos(5*t);
+      const [dx,dy]=kind===5?yearDots[i]:kind===4?[r*Math.sin(t),-r*Math.cos(t)]:
+        [Math.sin(t)**3,(-13*Math.cos(t)+5*Math.cos(2*t)+2*Math.cos(3*t)+Math.cos(4*t))/16];
+      return {vx:dx*radius,vy:dy*radius,life:1.85,color:4,phase:0};
+    }
     const a=i*2.39996;
     const speed=kind===1?1:Math.sqrt(random());
     return {vx:Math.cos(a)*speed*radius,vy:Math.sin(a)*speed*radius,
@@ -432,11 +453,11 @@ toggleMotion();
 reduced.addEventListener('change',toggleMotion);
 $('#fireworks').onclick=()=>{
   if(reduced.matches) return launch(w*.5,h*.25);
-  [[.25,.26],[.75,.32],[.49,.18],[.12,.41],[.84,.2],[.36,.3],[.6,.34],[.22,.17],[.76,.22]]
-    .forEach(([x,y],i)=>launch(x*w,y*h,i*395,i%3));
+  [[.25,.26],[.75,.32],[.49,.18],[.12,.41],[.84,.2],[.36,.3],[.6,.34],[.5,.29],[.5,.22]]
+    .forEach(([x,y],i)=>launch(x*w,y*h,i*395+(i===8?880:0),i===8?5:i===7?3:i===2?4:i%3));
 };
 $('.page').addEventListener('click',e=>{
-  if(!e.target.closest('button') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
+  if(!e.target.closest('button,a') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
 });
 
 function celebrateMidnight(){
