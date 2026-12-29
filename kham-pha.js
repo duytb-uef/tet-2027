@@ -1,0 +1,115 @@
+(() => {
+  const explore = $('#explore');
+  // Reserve the URL fragment for personal greeting cards.
+  document.querySelectorAll('.discover, .quick a').forEach(link => {
+    link.onclick = event => {
+      event.preventDefault();
+      const destination = $(link.hash);
+      destination.tabIndex = -1;
+      destination.focus({preventScroll:true});
+      destination.scrollIntoView();
+    };
+  });
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) explore.classList.add('seen');
+  }).observe(explore);
+  new IntersectionObserver(([entry]) => {
+    $('.quick').classList.toggle('visible', entry.intersectionRatio < .4);
+  }, {threshold: .4}).observe($('.page'));
+
+  document.querySelectorAll('[data-open]').forEach(button => {
+    button.onclick = () => {
+      const target = document.getElementById(button.dataset.open);
+      if (target instanceof HTMLDialogElement) target.showModal();
+      else target.click();
+    };
+  });
+
+  const fortunes = [
+    ['An','Dành một buổi thảnh thơi bên người thân. Bình an bắt đầu từ những điều nhỏ như thế.'],
+    ['Duyên','Một lời hỏi thăm chân thành có thể nối lại một tình bạn cũ.'],
+    ['Trí','Điều bạn tò mò hôm nay có thể thành sở trường ngày mai. Hãy thử học một điều mới.'],
+    ['Dũng','Việc bạn vẫn chần chừ có thể bắt đầu bằng một bước nhỏ ngay hôm nay.'],
+    ['Tâm','Một việc tử tế bạn làm đầu năm sẽ đem niềm vui đến hai người.'],
+    ['Thuận','Đừng ngại nhờ người đồng hành. Chặng đường dài sẽ nhẹ hơn khi đi cùng nhau.']
+  ];
+  const gifts = [
+    ['An','Chúc bạn mỗi tối ngủ ngon, mỗi sáng thức dậy nhẹ lòng.'],
+    ['Lộc','Chúc bạn gặp nhiều cơ hội và gặt hái thành quả xứng đáng.'],
+    ['Vui','Chúc nhà bạn luôn đầy ắp tiếng cười.'],
+    ['Khỏe','Chúc bạn dồi dào sức khỏe để đi đến những nơi mình yêu.'],
+    ['Phúc','Chúc gia đình bạn thêm nhiều bữa cơm sum họp.'],
+    ['Đạt','Chúc những dự định còn dang dở sớm thành hiện thực.'],
+    ['Duyên','Chúc bạn gặp những người bạn mới thật hợp ý.'],
+    ['May','Chúc bạn đón nhiều bất ngờ dễ thương trong năm mới.']
+  ];
+  const wheel = $('.wheel');
+  gifts.forEach(([label], i) => {
+    const span = document.createElement('span');
+    span.textContent = label;
+    span.style.transform = 'rotate(' + i*45 + 'deg)';
+    wheel.append(span);
+  });
+
+  function game(id, options, target, frames, duration) {
+    const dialog = $(id);
+    const play = dialog.querySelector('.play');
+    const result = dialog.querySelector('[role=status]');
+    const hint = result.textContent;
+    let animation;
+    dialog.addEventListener('close', () => {
+      animation?.cancel();
+      play.disabled = false;
+      result.textContent = hint;
+    });
+    play.onclick = async () => {
+      play.disabled = true;
+      result.textContent = 'Đang xin lộc…';
+      const index = Math.floor(Math.random()*options.length);
+      const steps = frames(index);
+      if (!reduced.matches) {
+        animation = target.animate(steps, {duration, easing:'cubic-bezier(.18,.65,.15,1)'});
+        try { await animation.finished; } catch { return; }
+      }
+      target.style.transform = target === wheel ? 'rotate('+(-index*45)+'deg)' : '';
+      const [label, message] = options[index];
+      result.textContent = label + ' · ' + message;
+      play.disabled = false;
+    };
+  }
+  game('#oracle', fortunes, $('#oracle .art'), () =>
+    [0,-9,9,-8,8,-5,5,0].map(a => ({transform:'rotate('+a+'deg)'})), 930);
+  game('#spin', gifts, wheel, i => [
+    {transform:wheel.style.transform || 'rotate(0deg)'},
+    {transform:'rotate('+(1440-i*45)+'deg)'}
+  ], 3200);
+  $('#spin').addEventListener('close', () => { wheel.style.transform = ''; });
+
+  const holidays = {5:'Ông Công ông Táo',11:'Giao thừa',12:'Mùng Một Tết',
+    13:'Mùng Hai Tết',14:'Mùng Ba Tết',26:'Rằm tháng Giêng'};
+  const grid = $('.dates');
+  for (const day of ['T2','T3','T4','T5','T6','T7','CN']) {
+    const label = document.createElement('span');
+    label.textContent = day;
+    grid.append(label);
+  }
+  // Five full weeks starting Monday 25 January. Tết falls on 6 February.
+  for (let i=0; i<35; i++) {
+    const solar = i<7 ? i+25 : i-6;
+    const lunar = i<12 ? i+18 : i-11;
+    const description = solar + (i<7?' tháng 1':' tháng 2') + ' · ' +
+      lunar + (i<12?' tháng Chạp':' tháng Giêng') + (holidays[i]?' · '+holidays[i]:'');
+    const day = document.createElement('button');
+    day.setAttribute('aria-label', description);
+    day.setAttribute('aria-pressed','false');
+    if (holidays[i]) day.className = 'holiday';
+    day.innerHTML = solar + '<small>'+lunar+'</small>';
+    day.onclick = () => {
+      grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+      day.setAttribute('aria-pressed','true');
+      $('#dates [role=status]').textContent = description;
+    };
+    grid.append(day);
+    if (i===12) day.click();
+  }
+})();
