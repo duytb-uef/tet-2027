@@ -9,12 +9,14 @@ Tết Việt là trang web đón giao thừa và gửi lời chúc đầu năm. 
 ## Gửi thiệp trong ba bước
 
 1. Chọn **Tạo thiệp Tết** hoặc mở **Lì xì may mắn** rồi chọn **Tạo thiệp với lời chúc này**.
-2. Chọn mẫu **Đỏ son**, **Đêm xuân** hoặc **Ngọc bích**. Điền tên người nhận, tên người gửi và lời chúc. Bản xem trước thay đổi ngay khi bạn nhập.
-3. Chọn **Sao chép liên kết thiệp** để gửi qua tin nhắn. Người nhận có thể lưu ảnh hoặc chọn **Gửi lời đáp** để tạo thiệp mới với tên hai bên đã đổi chỗ.
+2. Trong **Lời chúc**, nhập tên và chọn nhóm người nhận để lấy gợi ý. Bỏ trống tên người gửi nếu muốn gửi ẩn danh. Trong **Mẫu & chữ**, chọn một trong tám mẫu, kiểu chữ và màu lời chúc. Nhấn **Xem toàn thiệp** để kiểm tra.
+3. Chọn **Sao chép liên kết thiệp** để gửi qua tin nhắn. Người nhận chạm vào phong bì để đọc thiệp, nhận lì xì, lưu ảnh hoặc chọn **Gửi lời đáp** để tạo thiệp mới với tên hai bên đã đổi chỗ.
 
-Bạn cũng có thể tải ảnh PNG kích thước **1080 × 1350 px**. Nút **Chia sẻ ảnh** xuất hiện trên thiết bị hỗ trợ chia sẻ tệp từ trình duyệt.
+**Thiệp có ảnh hoặc chữ ký** — Vào **Ảnh & ký tên**, chọn ảnh và ký bằng chuột hoặc ngón tay. Ảnh được cắt tròn ở giữa. Tệp cá nhân được xử lý trên thiết bị. Để gửi kèm ảnh hoặc chữ ký, hãy tải hoặc chia sẻ bản PNG. Nút tạo liên kết chỉ khả dụng khi đã bỏ ảnh và xóa chữ ký.
 
-> **Quyền riêng tư** — Tên và lời chúc nằm trong phần sau dấu `#` của liên kết. Bất kỳ ai có liên kết đều có thể đọc nội dung. Hãy tránh ghi thông tin riêng tư và nhớ gửi nguyên đường dẫn, kể cả phần sau dấu `#`.
+Bạn có thể tải ảnh PNG kích thước **1080 × 1350 px**. Nút **Chia sẻ ảnh** xuất hiện trên thiết bị hỗ trợ chia sẻ tệp từ trình duyệt.
+
+> **Quyền riêng tư** — Thông tin để dựng thiệp nằm trong phần sau dấu `#` của liên kết. Bất kỳ ai có liên kết đều có thể đọc nội dung. Hãy tránh ghi thông tin riêng tư và nhớ gửi nguyên đường dẫn, kể cả phần sau dấu `#`.
 
 ## Trải nghiệm đón xuân
 

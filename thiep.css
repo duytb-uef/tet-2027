@@ -70,3 +70,76 @@ html:has(dialog[open]){overflow:hidden}
 }
 @media(max-height:750px) and (max-width:500px){.lanterns{top:58px;height:19vw}}
 @media(min-aspect-ratio:19/10){.lanterns{left:calc(100% - 97vh);width:18vh}}
+
+/* Thiệp cá nhân */
+#studio [hidden],#received [hidden]{display:none}
+.card-frame{position:relative;perspective:900px}
+#card{transition:transform .25s ease-out;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+#preview,#getLuck{margin:10px auto 0;color:#ffdd96;font-size:14px;padding:8px 16px}
+.studio-nav,.media-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 14px}
+.studio-nav{background:#30000560;border-radius:12px;padding:4px;gap:2px}
+.studio-nav button{border:none;background:none;flex:1;padding:10px 0;font-size:14px;white-space:nowrap;justify-content:center;border-radius:9px}
+.studio-nav button[aria-pressed=true]{background:#ffda8b;color:#690606}
+.details select{border-radius:10px;border:1px solid #ffbf6e60;color:#fff0cd;background:#500409;padding:9px;font:15px Arial;min-width:0}
+.names select{display:block;width:100%;margin:7px 0}
+#studio .themes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#studio .themes button{font-size:14px;padding:9px 13px;gap:10px}
+#studio .themes button:before{display:block;width:15px;height:15px}
+.themes button:nth-child(4):before{background:#ee86ab}
+.themes button:nth-child(5):before{background:#ea9c19}
+.themes button:nth-child(6):before{background:#9d1647}
+.themes button:nth-child(7):before{background:#cd6734}
+.themes button:nth-child(8):before{background:#1e1914}
+#personal button{padding:8px 13px;font-size:14px}
+#signature{position:static;display:block;pointer-events:auto;width:100%;height:auto;touch-action:none;background:#3e0306;border:1px dashed #e1a864;border-radius:8px;cursor:crosshair}
+#personal small{display:block;font-size:13px;line-height:1.45;color:#ffe4ab;margin-top:9px}
+#linkCard:disabled{opacity:.55;cursor:default}
+#openEnvelope{width:100%;display:flex;flex-direction:column;gap:26px;font:italic bold clamp(22px,5vw,33px) 'Times New Roman';padding:20px 0;color:#fff2bc;background:none;border:none;box-shadow:none}
+#openEnvelope>span:last-child{font:15px Arial}
+#received:has(#openEnvelope:not([hidden])){width:min(94vw,500px);padding:34px 15px 15px}
+.mail{width:85%;aspect-ratio:1.58;position:relative;background:linear-gradient(135deg,#bf140f,#7d000b);border:2px solid #ffcf6d;border-radius:16px;box-shadow:0 15px 45px #310004,0 0 50px #ff7d3338;perspective:800px}
+.mail:before,.flap{position:absolute;inset:0;content:"";border-radius:14px}
+.mail:before{background:linear-gradient(145deg,#ff4221,#990209 57%,#dd2914);clip-path:polygon(0 0,50% 61%,100% 0,100% 100%,0 100%)}
+.flap{transform-origin:top;clip-path:polygon(0 0,100% 0,100% 7%,50% 68%,0 7%);background:linear-gradient(#ff5422,#ad000d 60%,#ffcc63 67%)}
+.wax{position:absolute;inset:58% auto auto 50%;transform:translate(-50%,-50%);width:22%;padding:3%;border:4px double #9c4b14;border-radius:50%;background:linear-gradient(120deg,#ffecaa,#ffb02f);box-shadow:0 6px 16px #67010988}
+.wax svg{display:block;width:100%;fill:#9d0b05}
+.opening-mail .flap{transform:rotateX(170deg);transition:transform .55s}
+.opening-mail .wax{opacity:0;transition:opacity .25s}
+.gift-frame{position:relative;overflow:hidden;border-radius:14px}
+#gift{display:block}
+#received{width:min(95vw,calc(74svh - 40px),540px);overflow-y:auto}
+#closeReceived{z-index:3}
+#received #getLuck{background:#76090b;margin-bottom:10px}
+#received .celebrating .gift-frame{animation:enter .6s ease both}
+#received .celebrating .gift-frame:after{position:absolute;inset:0;content:"";background:linear-gradient(115deg,transparent 42%,#fff9 50%,transparent 58%);animation:foil 1.3s ease-in both;pointer-events:none}
+@keyframes foil{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#received .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd97b;box-shadow:0 0 8px #ff992b;pointer-events:none}
+@media(max-width:810px){
+ #studio{width:min(96vw,485px)}
+ .studio-nav button{font-size:13px}
+ #studio .themes button{padding:8px 9px;font-size:13px}
+ #preview{margin-top:6px;font-size:13px}
+ .media-row{margin-bottom:7px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #received{width:min(82vw,390px)}
+ #openEnvelope{gap:12px}
+ .mail{width:55%}
+}
+@media(prefers-reduced-motion:reduce){#received .gift-frame:after{display:none}}
+#received .exports [hidden]{display:none}
+#received #writing{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#received .exports button{min-width:0}
+#studio #personal [hidden]{display:none}
+#studio .details #privacy{line-height:1.4}
+#studio .details .media-row #suggest{white-space:nowrap}
+#studio .details select{max-width:100%}
+#studio #audience{max-width:52%}
+#received .gift-frame{isolation:isolate}
+#received .gift-frame:after{z-index:2}
+@media(max-width:810px){
+ #studio .themes button{padding-block:7px}
+ #studio .studio-nav{margin-bottom:9px}
+ #studio .details .themes{margin-bottom:6px}
+ #studio .details .names select{margin-bottom:2px}
+}

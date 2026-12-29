@@ -5,7 +5,12 @@
   const colors = [
     ['#580310','#bf2115','#ff832c','#8f0810'],
     ['#090d32','#303568','#ce6a68','#171733'],
-    ['#012829','#00665b','#ffaf48','#023436']
+    ['#012829','#00665b','#ffaf48','#023436'],
+    ['#601531','#a33755','#ffb899','#6c1032'],
+    ['#592107','#a54509','#fac039','#72340e'],
+    ['#3c041d','#950a3a','#fe7e7e','#631432'],
+    ['#662008','#a93411','#f7ae42','#6b1305'],
+    ['#100f0d','#362a21','#aa782b','#211910']
   ];
   let theme = 0;
   const gold = '#ffdc87';
@@ -42,7 +47,7 @@
   function flower(x,y,r){
     c.save();c.translate(x,y);c.rotate(x);
     for(let i=0;i<5;i++){
-      c.rotate(tau/5);oval(0,-r*.58,r*.4,r*.55,i%2?gold:'#ffb64a');
+      c.rotate(tau/5);oval(0,-r*.58,r*.4,r*.55,theme===3?(i%2?'#ffe8ee':'#ffadcc'):(i%2?gold:'#ffb64a'));
     }
     oval(0,0,r*.23,r*.23,'#b52e0b');
     c.restore();
@@ -67,7 +72,148 @@
     if(current)rows.push(current.trim());
     return rows;
   }
-  function paintCard(){
+  const fontOptions=['"Times New Roman"','"Times New Roman"','Arial'];
+  const inkOptions=['#fff7df','#ffdf82','#ffd2df'];
+  let portrait=null,signed=false;
+  const pad=$('#signature');
+  const pen=pad.getContext('2d');
+  function decorate(){
+    c.save();
+    if(theme===0){
+      lantern(135,211,1);lantern(266,117,.48);lantern(946,164,.83);lantern(837,93,.4);
+    }else if(theme===1){
+      oval(905,168,86,86,'#fff2be');
+      for(let i=0;i<3;i++) lantern(90+i*84,110+(i%2)*76,.43);
+      for(let i=0;i<65;i++) oval((i*123)%1000+40,(i*i*17)%880+50,i%4+1,i%4+1,'#fffcebb0');
+    }else if(theme===2){
+      for(const x of [120,960]){
+        line(x,35,x,239,gold,3);
+        for(let i=0;i<3;i++){
+          c.beginPath();c.arc(x,226,54+i*9,0,tau);c.strokeStyle=gold;c.stroke();
+        }
+        flower(x,226,42);
+        for(let k=-3;k<=3;k++) line(x+k*2,299,x+k*4,400-Math.abs(k)*8,gold,3);
+      }
+    }else if(theme===3){
+      for(let side=0;side<2;side++){
+        c.save();if(side){c.translate(1080,0);c.scale(-1,1);}
+        for(let i=0;i<7;i++){
+          const x=77+i*35,y=290-i*38;
+          line(x-35,y+38,x,y,'#6a2834',12);
+          line(x,y,x+42,y+9,'#6a2834',5);
+          flower(x+41,y+9,24+i%2*11);
+          flower(x-22,y-33,17);
+        }
+        c.restore();
+      }
+    }else if(theme===4){
+      for(const x of [115,965]){
+        line(x,35,x,338);
+        for(let i=0;i<3;i++){
+          oval(x,126+i*110,51,51,'#e8a123');
+          oval(x,126+i*110,42,42,gold);
+          c.fillStyle='#85390d';c.fillRect(x-15,111+i*110,30,30);
+        }
+      }
+    }else if(theme===5){
+      for(let i=0;i<10;i++){
+        const x=i%2?956-i*8:85+i*12,y=98+(i*139)%365;
+        c.save();c.translate(x,y);c.rotate(i%2?.28:-.28);
+        const s=i%3+2;c.scale(s,s);
+        c.beginPath();c.moveTo(0,10);c.bezierCurveTo(-26,-5,-8,-20,0,-9);c.bezierCurveTo(8,-20,26,-5,0,10);
+        c.fillStyle=i%2?'#ffb6b9':gold;c.fill();c.restore();
+      }
+    }else if(theme===6){
+      lantern(151,158,.9);lantern(929,158,.9);
+      for(const x of [270,493,716]){
+        c.fillStyle='#70200e';c.fillRect(x,1120,103,79);
+        c.fillStyle='#ffdc80';c.fillRect(x+36,1140,33,59);
+        c.beginPath();c.moveTo(x-24,1120);c.lineTo(x+50,1060);c.lineTo(x+129,1120);c.closePath();c.fillStyle='#9b2514';c.fill();c.strokeStyle=gold;c.stroke();
+      }
+    }else{
+      for(let i=0;i<5;i++){
+        c.beginPath();c.arc(540,390,394-i*14,Math.PI*1.04,Math.PI*1.96);
+        c.strokeStyle='#f7c3599c';c.lineWidth=i===2?7:2;c.stroke();
+      }
+      for(const x of [125,955])flower(x,156,52);
+    }
+    c.restore();
+  }
+  function personalArt(){
+    if(portrait){
+      const s=Math.min(portrait.width,portrait.height);
+      c.save();
+      oval(540,145,94,94,gold);
+      c.beginPath();c.arc(540,145,87,0,tau);c.clip();
+      c.drawImage(portrait,(portrait.width-s)/2,(portrait.height-s)/2,s,s,453,58,174,174);
+      c.restore();
+    }else label('X U Â N   Đ I N H   M Ù I',173,'bold 29px Arial');
+    if(signed){
+      c.save();
+      c.shadowColor='#390201';c.shadowBlur=10;
+      c.drawImage(pad,320,995,440,110);
+      c.restore();
+    }
+  }
+  function selectPanel(name){
+    for(const btn of studio.querySelectorAll('[data-panel]')){
+      const active=btn.dataset.panel===name;
+      btn.setAttribute('aria-pressed',String(active));
+      $('#'+btn.dataset.panel).hidden=!active;
+    }
+  }
+  for(const btn of studio.querySelectorAll('[data-panel]')) btn.onclick=()=>selectPanel(btn.dataset.panel);
+  $('#choosePortrait').onclick=()=>$('#portraitFile').click();
+  $('#portraitFile').onchange=async event=>{
+    const file=event.target.files[0];
+    if(!file)return;
+    event.target.value='';
+    const src=URL.createObjectURL(file);
+    try{
+      const img=new Image();
+      img.src=src;await img.decode();
+      portrait=img;paintCard();
+    }catch{
+      $('#notice').textContent='Không đọc được ảnh. Hãy thử JPEG, PNG hoặc WebP.';
+    }finally{URL.revokeObjectURL(src);}
+  };
+  $('#clearPortrait').onclick=()=>{portrait=null;paintCard();};
+  let pointer=null;
+  function sign(e){
+    if(e.pointerId!==pointer)return;
+    const r=pad.getBoundingClientRect();
+    const x=(e.clientX-r.left)*pad.width/r.width,y=(e.clientY-r.top)*pad.height/r.height;
+    if(e.type==='pointerdown'){
+      pen.beginPath();pen.moveTo(x-.1,y);
+    }
+    pen.lineWidth=7;pen.lineCap='round';pen.lineJoin='round';pen.strokeStyle='#fff1ba';
+    pen.lineTo(x,y);pen.stroke();pen.beginPath();pen.moveTo(x,y);
+    signed=true;
+    if(!$('#linkCard').disabled)paintCard();
+  }
+  pad.onpointerdown=e=>{
+    if(pointer!==null)return;
+    pointer=e.pointerId;pad.setPointerCapture(pointer);sign(e);
+  };
+  pad.onpointermove=sign;
+  pad.onlostpointercapture=()=>{pointer=null;paintCard();};
+  function erase(){pen.clearRect(0,0,pad.width,pad.height);signed=false;}
+  $('#erase').onclick=()=>{erase();paintCard();};
+  card.onpointermove=e=>{
+    if(reduced.matches||e.pointerType!=='mouse')return;
+    const rect=card.getBoundingClientRect();
+    card.style.setProperty('--ry',((e.clientX-rect.left)/rect.width-.5)*10+'deg');
+    card.style.setProperty('--rx',(.5-(e.clientY-rect.top)/rect.height)*10+'deg');
+  };
+  card.onpointerleave=()=>{card.style.removeProperty('--rx');card.style.removeProperty('--ry');};
+  const guestMessages=[
+    [],
+    [wishes[2][1],wishes[10][1],wishes[11][1]],
+    [wishes[6][1],wishes[12][1],'Chúc cậu năm mới đi thật xa, cười thật nhiều và nhớ dành một buổi cà phê cho mình nhé!'],
+    ['Chúc chúng mình thêm một năm cùng nhau ngắm pháo hoa, đi những chuyến thật xa và trở về một nhà.','Cảm ơn vì đã cùng mình đi qua năm cũ. Mong năm mới, mỗi ngày bình thường của hai đứa đều thật đáng nhớ.'],
+    ['Chúc bạn năm mới nhiều sáng kiến hay, những dự án thuận lợi và thật nhiều niềm vui bên gia đình.',wishes[7][1],wishes[16][1]]
+  ];
+  function paintCard(receiving=false){
     const [dark,mid,sunset,base]=colors[theme];
     const bg=c.createLinearGradient(0,0,0,1350);
     bg.addColorStop(0,dark);bg.addColorStop(.65,mid);bg.addColorStop(1,sunset);
@@ -95,12 +241,12 @@
       c.strokeStyle=gold;c.lineWidth=2;c.stroke();
     }
     for(let i=0;i<2;i++){c.strokeStyle=gold;c.lineWidth=i?1:3;c.strokeRect(34+i*10,34+i*10,1012-i*20,1282-i*20);}
-    lantern(135,211,1);lantern(266,117,.48);lantern(946,164,.83);lantern(837,93,.4);
+    decorate();
     for(let i=0;i<9;i++){
       flower(50+i*31,1210+48*Math.sin(i*2),17+i%3*10);
       flower(1030-i*31,1210+48*Math.cos(i*2),17+i%3*10);
     }
-    label('X U Â N   Đ I N H   M Ù I',173,'bold 29px Arial');
+    personalArt();
     label('Chúc Mừng',325,'italic bold 112px "Times New Roman"','#fff3c7',640);
     label('Năm Mới',457,'italic bold 151px "Times New Roman"',gold);
     line(250,530,407,530);line(673,530,830,530);
@@ -108,17 +254,26 @@
     const to=$('#recipient').value.trim();
     const from=$('#sender').value.trim();
     label(to?'Gửi '+to:'Gửi người thân yêu',655,'italic bold 59px "Times New Roman"','#fff3c7');
+    const face=$('#typeface').selectedIndex,ink=inkOptions[$('#inkColor').selectedIndex];
     let size=48,rows;
     do {
-      c.font=size+'px "Times New Roman"';
+      c.font=(face===1?'italic ':'')+size+'px '+fontOptions[face];
       rows=wrap($('#message').value);
       if(rows.length*size*1.24<=235 || size<=28) break;
       size-=2;
     }while(true);
-    rows.forEach((s,i)=>label(s.trim(),810+(i-(rows.length-1)/2)*size*1.24,c.font,'#fff7df'));
+    if(receiving){
+      const layer=$('#writing').getContext('2d');
+      layer.clearRect(0,0,1080,1350);
+      layer.drawImage(card,0,673,1080,265,0,673,1080,265);
+    }
+    rows.forEach((s,i)=>label(s.trim(),810+(i-(rows.length-1)/2)*size*1.24,c.font,ink));
     if(from)label(from,982,'italic bold 48px "Times New Roman"');
     else flower(540,968,23);
     label('T Ế T    V I Ệ T',1280,'bold 26px Arial');
+    $('#clearPortrait').hidden=!portrait;
+    $('#linkCard').disabled=Boolean(signed||portrait);
+    $('#privacy').textContent=$('#linkCard').disabled?'Thiệp có ảnh hoặc chữ ký. Hãy gửi bằng ảnh PNG.':privacyText;
     $('#notice').textContent='';
     $('#manualLink').hidden=true;
   }
@@ -131,7 +286,7 @@
     modal.close();openStudio();
   };
   $('#leave').onclick=()=>studio.close();
-  studio.oninput=paintCard;
+  studio.oninput=()=>paintCard();
   for(const btn of studio.querySelectorAll('[data-theme]')){
     btn.onclick=()=>{
       studio.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
@@ -141,8 +296,9 @@
     };
   }
   $('#suggest').onclick=()=>{
-    const available=wishes.filter(w=>w[1]!==$('#message').value);
-    $('#message').value=available[Math.floor(Math.random()*available.length)][1];
+    const group=guestMessages[$('#audience').selectedIndex];
+    const available=(group.length?group:wishes.map(w=>w[1])).filter(w=>w!==$('#message').value);
+    $('#message').value=available[Math.floor(Math.random()*available.length)];
     paintCard();
   };
   function download(src){
@@ -173,13 +329,135 @@
     $('#linkCard').textContent='Sao chép liên kết thử trên máy';
     $('#privacy').textContent='Liên kết này chỉ mở trên máy này. Để gửi ngay, hãy dùng ảnh PNG.';
   }
-  // Keep the personal text in the fragment, outside the HTTP request.
+  const privacyText=$('#privacy').textContent;
+  // Keep the original default text stable even if the editor changes later.
+  const greetings = {
+    1:'Chúc năm mới bình an, vạn sự như ý và thật nhiều khoảnh khắc sum vầy bên người thân.'
+  };
+  const replyText='Cảm ơn lời chúc đầu năm! Chúc bạn và gia đình một năm thật nhiều sức khỏe và niềm vui.';
+  // Existing template codes are permanent. Append new wishes after these.
+  const templates=[greetings[1],replyText,...wishes.map(w=>w[1])];
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const accents='àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ';
+  function base64url(bytes){
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function bytesOf(token){
+    return Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  }
+  // Store common Vietnamese letters in one byte. Escape other UTF-8 sequences.
+  function pack(text){
+    const bytes=[];
+    for(const char of text){
+      const index=accents.indexOf(char);
+      if(index>=0 && index<66) bytes.push(128+index);
+      else if(char.charCodeAt(0)<128) bytes.push(char.charCodeAt(0));
+      else bytes.push(...new TextEncoder().encode(char));
+    }
+    return base64url(bytes);
+  }
+  function expand(token){
+    const bytes=bytesOf(token);
+    const decoder=new TextDecoder('utf-8',{fatal:true});
+    let text='';
+    for(let i=0;i<bytes.length;){
+      const byte=bytes[i++];
+      if(byte<128) text+=String.fromCharCode(byte);
+      else if(byte<194){
+        if(!accents[byte-128]) throw new Error('Invalid letter');
+        text+=accents[byte-128];
+      }else{
+        const end=i+(byte<224?1:byte<240?2:3);
+        text+=decoder.decode(bytes.slice(i-1,end));
+        i=end;
+      }
+    }
+    return text;
+  }
+  // Detect shortened or altered fragments before displaying a partial message.
+  function check(text){
+    let sum=0;
+    for(const ch of text) sum=(sum*31+ch.charCodeAt(0))%3844;
+    return alphabet[Math.floor(sum/62)]+alphabet[sum%62];
+  }
+  const letters=accents+accents.toUpperCase();
+  function namePart(name,marks){
+    if(!name) return '_';
+    if(![...name].every(ch=>/[A-Za-z0-9 ]/.test(ch)||letters.includes(ch))) return '_'+pack(name);
+    return [...name].map((ch,index)=>{
+      if(ch===' ') return '-';
+      if(!letters.includes(ch)) return ch;
+      marks.push(index,letters.indexOf(ch));
+      return ch.normalize('NFD')[0].replace('Đ','D').replace('đ','d');
+    }).join('');
+  }
+  function encodeCard(){
+    const [to,from,text]=fields.map(name=>$('#'+name).value.trim());
+    const marks=[];
+    const recipient=namePart(to,marks);
+    marks.push(255);
+    const sender=namePart(from,marks);
+    const preset=templates.indexOf(text);
+    const style=theme+8*$('#typeface').selectedIndex+24*$('#inkColor').selectedIndex;
+    const code=alphabet[preset+1];
+    const extra=marks.length===1?'':base64url(marks);
+    const body=['t'+style.toString(36),recipient,sender,code+extra];
+    if(preset<0) body.push(pack(text));
+    const payload=body.join('/');
+    return payload+check(payload);
+  }
+  function readShort(hash){
+    const body=hash.slice(0,-2);
+    if(hash.length>3500 || !/^[a-zA-Z0-9_/-]+$/.test(hash) || check(body)!==hash.slice(-2)) throw new Error('Incomplete card');
+    const parts=body.split('/');
+    const code=parts[3]||'';
+    const key=alphabet.indexOf(code[0]);
+    if(key<0 || key>=63 || parts.length!==(key%21===0?5:4)) throw new Error('Invalid template');
+    const marks=code.length>1?[...bytesOf(code.slice(1))]:[255];
+    function readName(part){
+      const chars=part.startsWith('_')?[...expand(part.slice(1))]:[...part.replace(/-/g,' ')];
+      while(marks.length){
+        const pos=marks.shift();
+        if(pos===255) break;
+        const letter=letters[marks.shift()];
+        if(!letter || pos>=chars.length) throw new Error('Invalid name');
+        chars[pos]=letter;
+      }
+      return chars.join('');
+    }
+    const values=[readName(parts[1]),readName(parts[2]),key%21?templates[key%21-1]:expand(parts[4])];
+    if(values.some((v,i)=>v.length>$('#'+fields[i]).maxLength)) throw new Error('Invalid length');
+    if(parts[0]==='gui')return {id:Math.floor(key/21),values};
+    const style=parseInt(parts[0].slice(1),36);
+    if(style>=72 || key>=21) throw new Error('Invalid style');
+    return {id:style%8,face:Math.floor(style/8)%3,ink:Math.floor(style/24),values};
+  }
+  function decodeCard(hash){
+    if(hash.startsWith('gui/') || /^t[a-z0-9]{1,2}\//.test(hash)) return readShort(hash);
+    if(hash.startsWith('t2-')){
+      if(hash.length>3500 || !/^t2-[A-Za-z0-9_-]+Z$/.test(hash)) throw new Error('Incomplete card');
+      const binary=atob(hash.slice(3,-1).replace(/-/g,'+').replace(/_/g,'/'));
+      const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+      const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      if(!Array.isArray(data) || data.length!==4 || ![0,1,2].includes(data[0])) throw new Error('Invalid card');
+      const [id,...values]=data;
+      if(values[2]===1) values[2]=greetings[1];
+      if(!values.every((v,i)=>typeof v==='string' && v.length<=$('#'+fields[i]).maxLength)) throw new Error('Invalid text');
+      return {id,values};
+    }
+    const params=new URLSearchParams(hash);
+    if(!params.has('thiep')) return;
+    const id=params.get('thiep');
+    if(hash.length>3500 || !/^[012]$/.test(id) || !fields.every(name=>params.has(name))) throw new Error('Invalid legacy card');
+    const values=fields.map(name=>params.get(name).slice(0,$('#'+name).maxLength));
+    if(values.some(value=>value.includes('\uFFFD'))) throw new Error('Broken encoding');
+    return {id:Number(id),values};
+  }
+
   $('#linkCard').onclick=async()=>{
     const url=new URL(location.href);
     url.search='';
-    const params=new URLSearchParams({thiep:String(theme)});
-    for(const name of fields) params.set(name,$('#'+name).value.trim());
-    url.hash=params.toString();
+    url.hash=encodeCard();
     try{
       await navigator.clipboard.writeText(url.href);
       $('#notice').textContent='Đã sao chép liên kết ✓';
@@ -193,30 +471,109 @@
   };
   const received=$('#received');
   const gift=$('#gift');
+  const envelope=$('#openEnvelope'), opened=$('#openedCard'), writing=$('#writing');
+  let timer, penFrame;
+  function stopReveal(){
+    clearTimeout(timer);cancelAnimationFrame(penFrame);
+    envelope.classList.remove('opening-mail');
+    opened.classList.remove('celebrating');
+    writing.hidden=true;
+    received.querySelectorAll('.spark').forEach(el=>el.remove());
+  }
+  function preview(isPreview){
+    stopReveal();
+    envelope.hidden=isPreview;
+    opened.hidden=!isPreview;
+    $('#reply').hidden=isPreview;
+    $('#getLuck').hidden=isPreview;
+    if(!received.open)received.showModal();
+    received.scrollTop=0;
+    if(!isPreview)envelope.focus({preventScroll:true});
+  }
+  $('#preview').onclick=()=>{
+    paintCard();gift.src=card.toDataURL();gift.alt='Xem trước thiệp của bạn';
+    preview(true);
+  };
+  function burst(x,y){
+    for(let i=0;i<28;i++){
+      const dot=document.createElement('span');
+      dot.className='spark';
+      dot.style.left=x+'%';dot.style.top=y+'%';
+      received.append(dot);
+      const angle=i*tau/28,radius=40+Math.random()*85;
+      const dx=radius*Math.cos(angle),dy=radius*Math.sin(angle);
+      dot.animate([{opacity:1,transform:'translate(0,0)'},{opacity:.9,transform:'translate('+dx+'px,'+dy+'px)',offset:.6},
+        {opacity:0,transform:'translate('+dx*1.14+'px,'+(dy+42)+'px)'}],
+        {duration:1000,delay:Math.random()*160,fill:'both'}).onfinish=()=>dot.remove();
+    }
+  }
+  function reveal(){
+    envelope.hidden=true;opened.hidden=false;
+    $('#keep').focus({preventScroll:true});
+    if(reduced.matches)return;
+    opened.classList.add('celebrating');
+    burst(16,18);burst(82,26);
+    writing.hidden=false;
+    const layer=writing.getContext('2d');
+    const begin=performance.now();
+    function sweep(now){
+      const t=Math.max(0,Math.min(1,(now-begin-320)/1300));
+      layer.clearRect(0,0,1080*t,1350);
+      if(t<1)penFrame=requestAnimationFrame(sweep);
+      else writing.hidden=true;
+    }
+    penFrame=requestAnimationFrame(sweep);
+  }
+  envelope.onclick=()=>{
+    if(envelope.classList.contains('opening-mail'))return;
+    envelope.classList.add('opening-mail');
+    if(reduced.matches)reveal();
+    else timer=setTimeout(reveal,550);
+  };
+  received.onclose=stopReveal;
+  $('#getLuck').onclick=()=>{received.close();$('#draw').click();};
   function unpack(){
-    if(location.hash.length>3500) return;
-    const params=new URLSearchParams(location.hash.slice(1));
-    const id=params.get('thiep');
-    if(!/^[012]$/.test(id) || !fields.every(name=>params.has(name))) return;
-    const values=fields.map(name=>params.get(name).slice(0,$('#'+name).maxLength));
+    let payload;
+    try{
+      payload=decodeCard(location.hash.slice(1));
+    }catch{
+      if(received.open) received.close();
+      if(!$('#brokenCard').open) $('#brokenCard').showModal();
+      return;
+    }
+    if($('#brokenCard').open) $('#brokenCard').close();
+    if(!payload){
+      if(received.open)received.close();
+      return;
+    }
+    const {id,values,face=0,ink=0}=payload;
     const original=fields.map(name=>$('#'+name).value);
-    const originalTheme=theme;
-    fields.forEach((name,i)=>$('#'+name).value=values[i]);
-    theme=Number(id);
-    paintCard();
-    gift.src=card.toDataURL();
-    gift.alt=['Chúc mừng năm mới 2027',...values.filter(Boolean)].join(' · ');
-    fields.forEach((name,i)=>$('#'+name).value=original[i]);
-    theme=originalTheme;
-    paintCard();
+    const originalTheme=theme,originalFace=$('#typeface').selectedIndex,originalInk=$('#inkColor').selectedIndex;
+    const localPortrait=portrait,localSignature=signed;
+    try{
+      fields.forEach((name,i)=>$('#'+name).value=values[i]);
+      theme=Number(id);portrait=null;signed=false;
+      $('#typeface').selectedIndex=face;
+      $('#inkColor').selectedIndex=ink;
+      paintCard(true);
+      gift.src=card.toDataURL();
+      gift.alt=['Chúc mừng năm mới 2027',...values.filter(Boolean)].join(' · ');
+    }finally{
+      fields.forEach((name,i)=>$('#'+name).value=original[i]);
+      theme=originalTheme;portrait=localPortrait;signed=localSignature;
+      $('#typeface').selectedIndex=originalFace;
+      $('#inkColor').selectedIndex=originalInk;
+      paintCard();
+    }
     $('#reply').onclick=()=>{
       received.close();
       $('#recipient').value=values[1];
       $('#sender').value=values[0];
-      $('#message').value='Cảm ơn lời chúc đầu năm! Chúc bạn và gia đình một năm thật nhiều sức khỏe và niềm vui.';
+      $('#message').value=replyText;
+      selectPanel('content');
       openStudio();
     };
-    if(!received.open) received.showModal();
+    preview(false);
   }
   $('#keep').onclick=()=>download(gift.src);
   $('#closeReceived').onclick=()=>received.close();

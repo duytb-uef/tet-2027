@@ -17,13 +17,13 @@
 <meta property="og:image:alt" content="Tết 2027 với dê vàng và hoa mai trên nền đỏ">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="./style.css?v=tet5">
-<link rel="stylesheet" href="./thiep.css">
+<link rel="stylesheet" href="./thiep.css?v=studio4">
 <link rel="stylesheet" href="./giao-thua.css?v=do">
 <link rel="stylesheet" href="./le-hoi.css">
 <link rel="stylesheet" href="./li-xi.css">
 <link rel="preload" as="image" href="./dinh-mui.webp">
 <script defer src="./app.js?v=lixi1"></script>
-<script defer src="./thiep.js?v=tet5"></script>
+<script defer src="./thiep.js?v=studio4"></script>
 <script defer src="./giao-thua.js?v=do"></script>
 </head>
 <body>
@@ -118,20 +118,46 @@
 <dialog id="studio" aria-labelledby="studioTitle">
 <button id="leave" aria-label="Đóng">×</button>
 <div class="studio-grid">
-<canvas id="card" width="1080" height="1350" aria-label="Xem trước thiệp Tết"></canvas>
+<div class="card-frame"><canvas id="card" width="1080" height="1350" aria-label="Xem trước thiệp Tết"></canvas><button id="preview">⤢ Xem toàn thiệp</button></div>
 <div class="details">
 <h2 id="studioTitle">Thiệp chúc Tết</h2>
-<div class="themes" aria-label="Màu thiệp">
-<button data-theme="0" aria-pressed="true">Đỏ son</button>
-<button data-theme="1" aria-pressed="false">Đêm xuân</button>
-<button data-theme="2" aria-pressed="false">Ngọc bích</button>
+<div class="studio-nav">
+<button data-panel="content" aria-pressed="true">Lời chúc</button>
+<button data-panel="design" aria-pressed="false">Mẫu & chữ</button>
+<button data-panel="personal" aria-pressed="false">Ảnh & ký tên</button>
+</div>
+<div id="design" hidden>
+<div class="themes" aria-label="Mẫu thiệp">
+<button data-theme="0" aria-pressed="true">Phú Quý</button>
+<button data-theme="1" aria-pressed="false">Đêm Xuân</button>
+<button data-theme="2" aria-pressed="false">Ngọc Bích</button>
+<button data-theme="3" aria-pressed="false">Xuân Đào</button>
+<button data-theme="4" aria-pressed="false">Tài Lộc</button>
+<button data-theme="5" aria-pressed="false">Tình Yêu</button>
+<button data-theme="6" aria-pressed="false">Gia Đình</button>
+<button data-theme="7" aria-pressed="false">Hoàng Kim</button>
 </div>
 <div class="names">
+<label>Kiểu chữ<select id="typeface"><option>Cổ điển</option><option>Chữ nghiêng</option><option>Hiện đại</option></select></label>
+<label>Màu lời chúc<select id="inkColor"><option>Trắng ngà</option><option>Vàng mai</option><option>Hồng phấn</option></select></label>
+</div></div>
+<div id="personal" hidden>
+<div class="media-row"><button id="choosePortrait">Chọn ảnh</button><button id="clearPortrait" hidden>Bỏ ảnh</button></div>
+<input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div class="media-row">Ký tên bằng tay<button id="erase">Xóa chữ ký</button></div>
+<canvas id="signature" width="800" height="200" aria-label="Vùng ký tên bằng tay"></canvas>
+<small>Ảnh và chữ ký chỉ có trên bản PNG. Để tạo liên kết, hãy bỏ ảnh và xóa chữ ký.</small>
+</div>
+<div id="content">
+<div class="names">
 <label>Gửi đến<input id="recipient" placeholder="Người thân yêu" maxlength="32"></label>
-<label>Người gửi<input id="sender" placeholder="Tên của bạn" maxlength="32"></label>
+<label>Người gửi<input id="sender" placeholder="Có thể bỏ trống" maxlength="32"></label>
 </div>
 <label>Lời chúc<textarea rows="4" maxlength="150" id="message">Chúc năm mới bình an, vạn sự như ý và thật nhiều khoảnh khắc sum vầy bên người thân.</textarea></label>
+<div class="media-row">
+<select id="audience" aria-label="Gợi ý lời chúc theo người nhận"><option>Tất cả</option><option>Gia đình</option><option>Bạn bè</option><option>Người yêu</option><option>Đồng nghiệp</option></select>
 <button id="suggest">↻ Đổi lời chúc</button>
+</div></div>
 <div class="exports">
 <button id="download">Tải ảnh PNG ↓</button>
 <button id="shareCard" hidden>Chia sẻ ảnh</button>
@@ -145,8 +171,23 @@
 </dialog>
 <dialog id="received" aria-label="Thiệp chúc Tết được gửi cho bạn">
 <button id="closeReceived" aria-label="Đóng">×</button>
-<img id="gift" alt="Thiệp chúc Tết">
+<button id="openEnvelope">
+<span>Bạn có một tấm thiệp Tết</span>
+<span class="mail"><span class="flap"></span><span class="wax"><svg viewBox="-30 -30 60 60" aria-hidden="true"><use href="#mai"/></svg></span></span>
+<span>Chạm để mở lời chúc đầu năm</span>
+</button>
+<div id="openedCard" hidden>
+<div class="gift-frame"><img id="gift" alt="Thiệp chúc Tết"><canvas id="writing" width="1080" height="1350" hidden></canvas></div>
 <div class="exports"><button id="keep">Lưu thiệp ↓</button><button id="reply">Gửi lời đáp</button></div>
+<button id="getLuck">Nhận lì xì may mắn</button>
+</div>
+</dialog>
+<dialog id="brokenCard" aria-labelledby="brokenTitle">
+<form method="dialog" class="letter">
+<h2 id="brokenTitle">Thiệp chưa đầy đủ</h2>
+<p>Liên kết có thể đã bị cắt. Bạn hãy nhờ người gửi sao chép lại liên kết hoặc gửi ảnh PNG của thiệp.</p>
+<button style="margin:20px auto 0">Đóng</button>
+</form>
 </dialog>
 <dialog id="dreamBox" aria-labelledby="dreamTitle">
 <button id="cancelDream" aria-label="Đóng">×</button>
