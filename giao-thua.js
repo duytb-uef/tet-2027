@@ -6,7 +6,7 @@
   let opener;
   $('#fireworks').setAttribute('aria-label','Bắn pháo hoa');
   $('#fireworks').title='Bắn pháo hoa';
-  $('#dream').onclick = () => { opener=document.activeElement; box.showModal(); };
+  $('[data-open="dream"]').onclick = () => { opener=document.activeElement; box.showModal(); };
   $('#cancelDream').onclick = () => box.close();
   box.onclose = () => { input.value=''; input.setCustomValidity(''); };
   input.oninput = () => input.setCustomValidity('');

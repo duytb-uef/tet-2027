@@ -18,11 +18,8 @@
   }, {threshold: .4}).observe($('.page'));
 
   document.querySelectorAll('[data-open]').forEach(button => {
-    button.onclick = () => {
-      const target = document.getElementById(button.dataset.open);
-      if (target instanceof HTMLDialogElement) target.showModal();
-      else target.click();
-    };
+    const target = document.getElementById(button.dataset.open);
+    if (target instanceof HTMLDialogElement) button.onclick = () => target.showModal();
   });
 
   const fortunes = [
@@ -51,14 +48,53 @@
     wheel.append(span);
   });
 
-  function game(id, options, target, frames, duration) {
+  function castOracle(label) {
+    const tube = $('.oracle-tube');
+    const flight = $('.oracle-flight');
+    $('.oracle-stick').dataset.label = label;
+    flight.hidden = false;
+    if (reduced.matches) return [];
+
+    const timing = {duration:2100};
+    const tilt = 'translate(-28%,-18%) rotate(119deg)';
+    const shake = [0,-11,11,-9,9,-6].map((angle,i) => ({
+      offset:i*.055, transform:'translate(0,0) rotate('+angle+'deg)', easing:'ease-in-out'
+    }));
+    // Both layers pivot around the tube. Clip the part still inside its mouth.
+    const slide = (offset, distance) => ({
+      offset, transform:tilt+' translateY(-'+distance+'%)',
+      clipPath:'inset(0 0 '+(69-distance)+'% 0)'
+    });
+    return [
+      tube.animate([
+        ...shake,
+        {offset:.56, transform:tilt},
+        {offset:.76, transform:tilt, easing:'ease-in-out'},
+        {offset:.96, transform:'translate(0,0) rotate(-4deg)'},
+        {transform:'translate(0,0) rotate(0deg)'}
+      ], timing),
+      flight.animate([
+        {...slide(0,16),opacity:0},
+        {...slide(.56,16),opacity:0,easing:'ease-in'},
+        {...slide(.62,28),opacity:1},
+        {...slide(.74,59),opacity:1,easing:'ease-in'},
+        {offset:.88,transform:'translate(44%,39%) rotate(90deg)',easing:'ease-out'},
+        {offset:.93,transform:'translate(46%,35%) rotate(87deg)',easing:'ease-in'},
+        {offset:.98,transform:'translate(47%,39%) rotate(90deg)'}
+      ], timing)
+    ];
+  }
+
+  function game(id, options, animate) {
     const dialog = $(id);
     const play = dialog.querySelector('.play');
     const result = dialog.querySelector('[role=status]');
     const hint = result.textContent;
-    let animation;
+    let animations = [];
     dialog.addEventListener('close', () => {
-      animation?.cancel();
+      animations.forEach(animation => animation.cancel());
+      const flight = dialog.querySelector('.oracle-flight');
+      if (flight) flight.hidden = true;
       play.disabled = false;
       result.textContent = hint;
     });
@@ -66,23 +102,24 @@
       play.disabled = true;
       result.textContent = 'Đang xin lộc…';
       const index = Math.floor(Math.random()*options.length);
-      const steps = frames(index);
-      if (!reduced.matches) {
-        animation = target.animate(steps, {duration, easing:'cubic-bezier(.18,.65,.15,1)'});
-        try { await animation.finished; } catch { return; }
-      }
-      target.style.transform = target === wheel ? 'rotate('+(-index*45)+'deg)' : '';
       const [label, message] = options[index];
+      animations = animate(label,index);
+      try { await Promise.all(animations.map(animation => animation.finished)); }
+      catch { return; }
       result.textContent = label + ' · ' + message;
       play.disabled = false;
     };
   }
-  game('#oracle', fortunes, $('#oracle .art'), () =>
-    [0,-9,9,-8,8,-5,5,0].map(a => ({transform:'rotate('+a+'deg)'})), 930);
-  game('#spin', gifts, wheel, i => [
-    {transform:wheel.style.transform || 'rotate(0deg)'},
-    {transform:'rotate('+(1440-i*45)+'deg)'}
-  ], 3200);
+  game('#oracle', fortunes, castOracle);
+  game('#spin', gifts, (_,i) => {
+    const start = wheel.style.transform || 'rotate(0deg)';
+    wheel.style.transform = 'rotate('+(-i*45)+'deg)';
+    if (reduced.matches) return [];
+    return [wheel.animate([
+      {transform:start},
+      {transform:'rotate('+(1440-i*45)+'deg)'}
+    ], {duration:3200,easing:'cubic-bezier(.18,.65,.15,1)'})];
+  });
   $('#spin').addEventListener('close', () => { wheel.style.transform = ''; });
 
   const holidays = {5:'Ông Công ông Táo',11:'Giao thừa',12:'Mùng Một Tết',

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="./li-xi.css">
 <link rel="preload" as="image" href="./dinh-mui.webp">
 <script defer src="./app.js?v=xuan27"></script>
-<script defer src="./thiep.js?v=studio4"></script>
+<script defer src="./thiep.js?v=studio5"></script>
 <script defer src="./giao-thua.js?v=xuan27"></script>
 <link rel="stylesheet" href="./kham-pha.css">
 <script defer src="./kham-pha.js"></script>
@@ -84,11 +84,6 @@
 <div class="clock" role="timer">
 <div><b>00</b>Ngày</div><i>:</i><div><b>00</b>Giờ</div><i>:</i><div><b>00</b>Phút</div><i>:</i><div><b>00</b>Giây</div>
 </div>
-<div class="actions">
-<button id="draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M4 6Q12 14 20 6"/><circle cx="12" cy="11" r="2.7" fill="#ffda85"/></svg>Lì xì may mắn</button>
-<button id="compose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/></svg>Tạo thiệp Tết</button>
-</div>
-<button id="dream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M5 5Q12 0 19 5L17 18Q12 21 7 18ZM7 18Q12 15 17 18M12 17V8M12 20v3"/><path d="m9 12 3-5 3 5"/></svg>Thả đèn ước nguyện</button>
 </section>
 
 </main>
@@ -117,7 +112,10 @@
 <form method="dialog"><button aria-label="Đóng">×</button></form>
 <p class="season">Xuân Đinh Mùi</p>
 <h2 id="oracleTitle">Gieo quẻ đầu năm</h2>
-<div class="art art3" aria-hidden="true"></div>
+<div class="art oracle-stage" aria-hidden="true">
+  <div class="oracle-tube art3"></div>
+  <div class="oracle-flight" hidden><span class="oracle-stick"></span></div>
+</div>
 <p role="status">Nghĩ về một điều bạn mong ước rồi lắc ống quẻ.</p>
 <button class="play">Lắc ống quẻ</button>
 </dialog>
@@ -191,7 +189,7 @@
 <input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <div class="media-row">Ký tên bằng tay<button id="erase">Xóa chữ ký</button></div>
 <canvas id="signature" width="800" height="200" aria-label="Vùng ký tên bằng tay"></canvas>
-<small>Ảnh và chữ ký chỉ có trên bản PNG. Để tạo liên kết, hãy bỏ ảnh và xóa chữ ký.</small>
+<small>Ảnh và chữ ký sẽ xuất hiện trên cả thiệp gửi qua liên kết và bản PNG.</small>
 </div>
 <div id="content">
 <div class="names">
@@ -227,6 +225,7 @@
 <button id="getLuck">Nhận lì xì may mắn</button>
 </div>
 </dialog>
+<p id="loadingCard" role="status" hidden style="position:fixed;top:12%;left:50%;transform:translateX(-50%);background:#690709;color:#ffe6b5;padding:14px 24px;border-radius:24px;z-index:100">Đang mở thiệp…</p>
 <dialog id="brokenCard" aria-labelledby="brokenTitle">
 <form method="dialog" class="letter">
 <h2 id="brokenTitle">Thiệp chưa đầy đủ</h2>
