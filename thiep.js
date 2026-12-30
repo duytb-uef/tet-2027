@@ -74,7 +74,7 @@
   }
   const fontOptions=['"Times New Roman"','"Times New Roman"','Arial'];
   const inkOptions=['#fff7df','#ffdf82','#ffd2df'];
-  let portrait=null,signed=false;
+  let portrait=null,signed=false,revision=0;
   const pad=$('#signature');
   const pen=pad.getContext('2d');
   function decorate(){
@@ -139,7 +139,7 @@
     }
     c.restore();
   }
-  function personalArt(){
+  function personalArt(signature){
     if(portrait){
       const s=Math.min(portrait.width,portrait.height);
       c.save();
@@ -148,10 +148,10 @@
       c.drawImage(portrait,(portrait.width-s)/2,(portrait.height-s)/2,s,s,453,58,174,174);
       c.restore();
     }else label('X U Â N   Đ I N H   M Ù I',173,'bold 29px Arial');
-    if(signed){
+    if(signature){
       c.save();
       c.shadowColor='#390201';c.shadowBlur=10;
-      c.drawImage(pad,320,995,440,110);
+      c.drawImage(signature,320,995,440,110);
       c.restore();
     }
   }
@@ -169,13 +169,14 @@
     if(!file)return;
     event.target.value='';
     const src=URL.createObjectURL(file);
+    $('#linkCard').disabled=true;
     try{
       const img=new Image();
       img.src=src;await img.decode();
       portrait=img;paintCard();
     }catch{
       $('#notice').textContent='Không đọc được ảnh. Hãy thử JPEG, PNG hoặc WebP.';
-    }finally{URL.revokeObjectURL(src);}
+    }finally{URL.revokeObjectURL(src);$('#linkCard').disabled=false;}
   };
   $('#clearPortrait').onclick=()=>{portrait=null;paintCard();};
   let pointer=null;
@@ -188,8 +189,7 @@
     }
     pen.lineWidth=7;pen.lineCap='round';pen.lineJoin='round';pen.strokeStyle='#fff1ba';
     pen.lineTo(x,y);pen.stroke();pen.beginPath();pen.moveTo(x,y);
-    signed=true;
-    if(!$('#linkCard').disabled)paintCard();
+    if(e.type==='pointerdown'){signed=true;paintCard();}
   }
   pad.onpointerdown=e=>{
     if(pointer!==null)return;
@@ -213,7 +213,8 @@
     ['Chúc chúng mình thêm một năm cùng nhau ngắm pháo hoa, đi những chuyến thật xa và trở về một nhà.','Cảm ơn vì đã cùng mình đi qua năm cũ. Mong năm mới, mỗi ngày bình thường của hai đứa đều thật đáng nhớ.'],
     ['Chúc bạn năm mới nhiều sáng kiến hay, những dự án thuận lợi và thật nhiều niềm vui bên gia đình.',wishes[7][1],wishes[16][1]]
   ];
-  function paintCard(receiving=false){
+  function paintCard(receiving=false,signature=signed?pad:null){
+    revision++;
     const [dark,mid,sunset,base]=colors[theme];
     const bg=c.createLinearGradient(0,0,0,1350);
     bg.addColorStop(0,dark);bg.addColorStop(.65,mid);bg.addColorStop(1,sunset);
@@ -246,7 +247,7 @@
       flower(50+i*31,1210+48*Math.sin(i*2),17+i%3*10);
       flower(1030-i*31,1210+48*Math.cos(i*2),17+i%3*10);
     }
-    personalArt();
+    personalArt(signature);
     label('Chúc Mừng',325,'italic bold 112px "Times New Roman"','#fff3c7',640);
     label('Năm Mới',457,'italic bold 151px "Times New Roman"',gold);
     line(250,530,407,530);line(673,530,830,530);
@@ -272,15 +273,15 @@
     else flower(540,968,23);
     label('T Ế T    V I Ệ T',1280,'bold 26px Arial');
     $('#clearPortrait').hidden=!portrait;
-    $('#linkCard').disabled=Boolean(signed||portrait);
-    $('#privacy').textContent=$('#linkCard').disabled?'Thiệp có ảnh hoặc chữ ký. Hãy gửi bằng ảnh PNG.':privacyText;
+    $('#privacy').textContent=signed||portrait?
+      'Khi tạo liên kết, thiệp được mã hóa và lưu trên Supabase. Ai có liên kết đều xem và tải được thiệp.'+(local?' Liên kết thử chỉ dùng trên máy này.':''):privacyText;
     $('#notice').textContent='';
     $('#manualLink').hidden=true;
   }
   function openStudio(){
     paintCard(); studio.showModal(); studio.scrollTop=0;
   }
-  $('#compose').onclick=openStudio;
+  document.querySelectorAll('[data-open="compose"]').forEach(button => button.onclick = openStudio);
   $('#fromWish').onclick=()=>{
     $('#message').value=$('#wish').textContent;
     modal.close();openStudio();
@@ -340,7 +341,9 @@
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const accents='àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ';
   function base64url(bytes){
-    return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.slice(i,i+8192));
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   }
   function bytesOf(token){
     return Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -454,10 +457,74 @@
     return {id:Number(id),values};
   }
 
-  $('#linkCard').onclick=async()=>{
+  async function cardRpc(action,body){
+    const response=await fetch('https://yxeatkqsikzitxqqdfvc.supabase.co/rest/v1/rpc/tet2027_'+action,{
+      method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_PrBvWZ44-iPDPAp9yu0n2A_JrQSX4to'},
+      body:JSON.stringify(body),referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)
+    });
+    if(!response.ok)throw new Error('Card service unavailable');
+    return response.json();
+  }
+  function avatar(){
+    if(!portrait)return null;
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=256;
+    const ctx=canvas.getContext('2d');
+    const s=Math.min(portrait.width,portrait.height);
+    ctx.beginPath();ctx.arc(128,128,128,0,tau);ctx.clip();
+    ctx.drawImage(portrait,(portrait.width-s)/2,(portrait.height-s)/2,s,s,0,0,256,256);
+    return canvas.toDataURL('image/webp',.9);
+  }
+  let lastShare;
+  async function saveMedia(code){
+    const json=JSON.stringify({code,photo:avatar(),signature:signed?pad.toDataURL():null});
+    if(lastShare?.json===json)return lastShare.hash;
+    // A fresh key per card stays in the URL fragment. Only ciphertext reaches storage.
+    const raw=crypto.getRandomValues(new Uint8Array(32));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
+    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(json));
+    const payload=base64url(iv)+base64url(new Uint8Array(encrypted));
+    const id=await cardRpc('save',{payload});
+    if(!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid card ID');
+    const hash='m1/'+id+'/'+base64url(raw);
+    lastShare={json,hash};
+    return hash;
+  }
+  async function loadImage(src){
+    if(!src)return null;
+    if(!/^data:image\/(png|webp);base64,/.test(src))throw new Error('Invalid image');
+    const img=new Image();
+    img.src=src;await img.decode();
+    return img;
+  }
+  async function readMedia(hash){
+    const match=/^m1\/([a-f0-9-]{36})\/([\w-]{43})$/.exec(hash);
+    if(!match)throw new Error('Invalid link');
+    const payload=await cardRpc('read',{card_id:match[1]});
+    const key=await crypto.subtle.importKey('raw',bytesOf(match[2]),'AES-GCM',false,['decrypt']);
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesOf(payload.slice(0,16))},key,bytesOf(payload.slice(16)));
+    const {code,photo,signature}=JSON.parse(new TextDecoder().decode(data));
+    return {...readShort(code),photo:await loadImage(photo),signature:await loadImage(signature)};
+  }
+  const linkButton=$('#linkCard');
+  linkButton.onclick=async()=>{
+    const snapshot=revision;
     const url=new URL(location.href);
     url.search='';
-    url.hash=encodeCard();
+    $('#manualLink').hidden=true;
+    const code=encodeCard();
+    if(portrait||signed){
+      linkButton.disabled=true;
+      $('#notice').textContent='Đang tạo liên kết…';
+      try{
+        url.hash=await saveMedia(code);
+        if(snapshot!==revision || !studio.open)return;
+      }catch{
+        $('#notice').textContent='Không lưu được thiệp. Hãy kiểm tra mạng, dùng HTTPS hoặc tải ảnh PNG.';
+        return;
+      }finally{linkButton.disabled=false;}
+    }else url.hash=code;
     try{
       await navigator.clipboard.writeText(url.href);
       $('#notice').textContent='Đã sao chép liên kết ✓';
@@ -465,6 +532,7 @@
       const input=$('#manualLink');
       input.hidden=false;
       input.value=url.href;
+      input.focus();
       input.select();
       $('#notice').textContent='Sao chép liên kết trong ô phía trên.';
     }
@@ -531,15 +599,26 @@
     else timer=setTimeout(reveal,550);
   };
   received.onclose=stopReveal;
-  $('#getLuck').onclick=()=>{received.close();$('#draw').click();};
-  function unpack(){
+  $('#getLuck').onclick=()=>{received.close();openPackets();};
+  let loadVersion=0;
+  async function unpack(){
+    const version=++loadVersion;
+    const hash=location.hash.slice(1);
     let payload;
     try{
-      payload=decodeCard(location.hash.slice(1));
+      if(hash.startsWith('m1/')){
+        $('#loadingCard').hidden=false;
+        payload=await readMedia(hash);
+      }else payload=decodeCard(hash);
+      if(version!==loadVersion)return;
     }catch{
+      if(version!==loadVersion)return;
       if(received.open) received.close();
+      $('#brokenTitle').textContent=hash.startsWith('m1/')?'Không mở được thiệp. Hãy kiểm tra mạng và thử lại.':'Thiệp chưa đầy đủ';
       if(!$('#brokenCard').open) $('#brokenCard').showModal();
       return;
+    }finally{
+      if(version===loadVersion)$('#loadingCard').hidden=true;
     }
     if($('#brokenCard').open) $('#brokenCard').close();
     if(!payload){
@@ -552,10 +631,10 @@
     const localPortrait=portrait,localSignature=signed;
     try{
       fields.forEach((name,i)=>$('#'+name).value=values[i]);
-      theme=Number(id);portrait=null;signed=false;
+      theme=Number(id);portrait=payload.photo||null;signed=false;
       $('#typeface').selectedIndex=face;
       $('#inkColor').selectedIndex=ink;
-      paintCard(true);
+      paintCard(true,payload.signature);
       gift.src=card.toDataURL();
       gift.alt=['Chúc mừng năm mới 2027',...values.filter(Boolean)].join(' · ');
     }finally{

@@ -122,7 +122,7 @@ function openPackets(){
   modal.showModal();
   modal.scrollTop=0;
 }
-$('#draw').onclick=openPackets;
+document.querySelectorAll('[data-open="draw"]').forEach(button => button.onclick = openPackets);
 modal.onclose=()=>{
   clearTimeout(revealTimer);
   modal.querySelectorAll('.confetti').forEach(piece=>piece.remove());

@@ -12,11 +12,11 @@ Tết Việt là trang web đón giao thừa và gửi lời chúc đầu năm. 
 2. Trong **Lời chúc**, nhập tên và chọn nhóm người nhận để lấy gợi ý. Bỏ trống tên người gửi nếu muốn gửi ẩn danh. Trong **Mẫu & chữ**, chọn một trong tám mẫu, kiểu chữ và màu lời chúc. Nhấn **Xem toàn thiệp** để kiểm tra.
 3. Chọn **Sao chép liên kết thiệp** để gửi qua tin nhắn. Người nhận chạm vào phong bì để đọc thiệp, nhận lì xì, lưu ảnh hoặc chọn **Gửi lời đáp** để tạo thiệp mới với tên hai bên đã đổi chỗ.
 
-**Thiệp có ảnh hoặc chữ ký** — Vào **Ảnh & ký tên**, chọn ảnh và ký bằng chuột hoặc ngón tay. Ảnh được cắt tròn ở giữa. Tệp cá nhân được xử lý trên thiết bị. Để gửi kèm ảnh hoặc chữ ký, hãy tải hoặc chia sẻ bản PNG. Nút tạo liên kết chỉ khả dụng khi đã bỏ ảnh và xóa chữ ký.
+**Thiệp có ảnh hoặc chữ ký** — Vào **Ảnh & ký tên**, chọn ảnh hoặc ký bằng chuột hay ngón tay, rồi bấm **Sao chép liên kết thiệp**. Trình duyệt cắt ảnh thành hình tròn, mã hóa phần ảnh đã cắt, chữ ký và nội dung thiệp rồi lưu bản mã trên Supabase. Cần kết nối mạng khi tạo và mở liên kết này. Nếu muốn giữ dữ liệu trên thiết bị, chọn **Tải ảnh PNG**.
 
 Bạn có thể tải ảnh PNG kích thước **1080 × 1350 px**. Nút **Chia sẻ ảnh** xuất hiện trên thiết bị hỗ trợ chia sẻ tệp từ trình duyệt.
 
-> **Quyền riêng tư** — Thông tin để dựng thiệp nằm trong phần sau dấu `#` của liên kết. Bất kỳ ai có liên kết đều có thể đọc nội dung. Hãy tránh ghi thông tin riêng tư và nhớ gửi nguyên đường dẫn, kể cả phần sau dấu `#`.
+> **Quyền riêng tư** — Phần sau dấu `#` chứa nội dung thiệp chữ hoặc mã thiệp và khóa giải mã cho thiệp có ảnh hay chữ ký. Ai có liên kết đầy đủ đều xem và lưu được thiệp. Chỉ gửi cho người bạn tin tưởng. Thiệp đã lưu không tự hết hạn.
 
 ## Trải nghiệm đón xuân
 

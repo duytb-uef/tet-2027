@@ -40,6 +40,18 @@ footer{position:static;background:#510005;padding:40px 0 max(24px,env(safe-area-
 .festival p:not(.season){margin:12px auto;font:16px/1.45 Arial}
 .festival [role=status]{min-height:4.35em;max-width:340px}
 .festival .art{margin:auto;width:min(55%,23dvh);transform-origin:center bottom}
+.oracle-stage{position:relative;container-type:inline-size;background:none;overflow:clip;overflow-clip-margin:90px}
+.oracle-tube,.oracle-flight{position:absolute;inset:0;transform-origin:50% 60%}
+.oracle-tube{background-image:url(./trai-nghiem.webp);background-size:300% 200%;background-repeat:no-repeat}
+.oracle-flight{transform:translate(47%,39%) rotate(90deg)}
+.oracle-stick{
+  position:absolute;left:43%;top:31%;width:14%;height:58%;
+  background:linear-gradient(90deg,#d88c38,#ffe6a0 22%,#ffd47a 76%,#c87928);
+  border:1px solid #ffecad;border-radius:45% 45% 4px 4px / 9% 9% 4px 4px;
+  box-shadow:0 5px 10px #37000088,inset 0 -7px #aa1610,inset 0 -10px #ffe195,inset 0 -12px #aa1610;
+  display:grid;place-items:center;color:#870908;font:bold 10cqw/1 "Times New Roman",serif
+}
+.oracle-stick::after{content:attr(data-label);position:absolute;transform:rotate(-90deg)}
 .play{background:linear-gradient(120deg,#ffbd51,#fff2bb,#ffc65e);color:#710608;min-width:180px;justify-content:center;margin:14px auto}
 .play:disabled{opacity:.7}
 .rim{position:relative;width:min(85%,32dvh);margin:26px auto 18px;aspect-ratio:1}
