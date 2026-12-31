@@ -155,7 +155,24 @@
       c.restore();
     }
   }
+  function showSamples(){
+    if($('.themes canvas')) return;
+    const original = theme;
+    for(const btn of studio.querySelectorAll('[data-theme]')){
+      theme=Number(btn.dataset.theme);
+      paintCard(false,null,true);
+      const sample=document.createElement('canvas');
+      sample.width=120;
+      sample.height=150;
+      sample.setAttribute('aria-hidden','true');
+      sample.getContext('2d').drawImage(card,0,0,120,150);
+      btn.prepend(sample);
+    }
+    theme=original;
+    paintCard();
+  }
   function selectPanel(name){
+    if(name==='design') showSamples();
     for(const btn of studio.querySelectorAll('[data-panel]')){
       const active=btn.dataset.panel===name;
       btn.setAttribute('aria-pressed',String(active));
@@ -213,7 +230,7 @@
     ['Chúc chúng mình thêm một năm cùng nhau ngắm pháo hoa, đi những chuyến thật xa và trở về một nhà.','Cảm ơn vì đã cùng mình đi qua năm cũ. Mong năm mới, mỗi ngày bình thường của hai đứa đều thật đáng nhớ.'],
     ['Chúc bạn năm mới nhiều sáng kiến hay, những dự án thuận lợi và thật nhiều niềm vui bên gia đình.',wishes[7][1],wishes[16][1]]
   ];
-  function paintCard(receiving=false,signature=signed?pad:null){
+  function paintCard(receiving=false,signature=signed?pad:null,sample=false){
     revision++;
     const [dark,mid,sunset,base]=colors[theme];
     const bg=c.createLinearGradient(0,0,0,1350);
@@ -247,19 +264,19 @@
       flower(50+i*31,1210+48*Math.sin(i*2),17+i%3*10);
       flower(1030-i*31,1210+48*Math.cos(i*2),17+i%3*10);
     }
-    personalArt(signature);
+    if(!sample) personalArt(signature);
     label('Chúc Mừng',325,'italic bold 112px "Times New Roman"','#fff3c7',640);
     label('Năm Mới',457,'italic bold 151px "Times New Roman"',gold);
     line(250,530,407,530);line(673,530,830,530);
     label('2027',553,'bold 75px "Times New Roman"');
-    const to=$('#recipient').value.trim();
-    const from=$('#sender').value.trim();
+    const to=sample?'':$('#recipient').value.trim();
+    const from=sample?'':$('#sender').value.trim();
     label(to?'Gửi '+to:'Gửi người thân yêu',655,'italic bold 59px "Times New Roman"','#fff3c7');
     const face=$('#typeface').selectedIndex,ink=inkOptions[$('#inkColor').selectedIndex];
     let size=48,rows;
     do {
       c.font=(face===1?'italic ':'')+size+'px '+fontOptions[face];
-      rows=wrap($('#message').value);
+      rows=wrap(sample ? greetings[1] : $('#message').value);
       if(rows.length*size*1.24<=235 || size<=28) break;
       size-=2;
     }while(true);
@@ -272,6 +289,7 @@
     if(from)label(from,982,'italic bold 48px "Times New Roman"');
     else flower(540,968,23);
     label('T Ế T    V I Ệ T',1280,'bold 26px Arial');
+    if(sample) return;
     $('#clearPortrait').hidden=!portrait;
     $('#privacy').textContent=signed||portrait?
       'Khi tạo liên kết, thiệp được mã hóa và lưu trên Supabase. Ai có liên kết đều xem và tải được thiệp.'+(local?' Liên kết thử chỉ dùng trên máy này.':''):privacyText;
@@ -282,24 +300,64 @@
     paintCard(); studio.showModal(); studio.scrollTop=0;
   }
   document.querySelectorAll('[data-open="compose"]').forEach(button => button.onclick = openStudio);
-  $('#fromWish').onclick=()=>{
-    $('#message').value=$('#wish').textContent;
-    modal.close();openStudio();
+  const messageField = $('#message');
+  const undoWish = $('#undoWish');
+  const previousWishes = [];
+  function replaceWish(text){
+    if(text === messageField.value) return saveDraft();
+    previousWishes.push(messageField.value);
+    if(previousWishes.length > 20) previousWishes.shift();
+    messageField.value = text;
+    saveDraft();
+    undoWish.hidden = false;
+  }
+  undoWish.onclick = () => {
+    messageField.value = previousWishes.pop();
+    saveDraft();
+    undoWish.hidden = !previousWishes.length;
+    paintCard();
+    messageField.focus();
   };
+  for(const button of document.querySelectorAll('#fromWish, .fromGame')){
+    button.onclick = () => {
+      replaceWish(button.value || $('#wish').textContent);
+      button.closest('dialog').close();
+      selectPanel('content');
+      openStudio();
+    };
+  }
   $('#leave').onclick=()=>studio.close();
-  studio.oninput=()=>paintCard();
+  studio.oninput=()=>{
+    paintCard();
+    saveDraft();
+  };
   for(const btn of studio.querySelectorAll('[data-theme]')){
     btn.onclick=()=>{
-      studio.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
+      studio.querySelector('[data-theme][aria-pressed=true]').setAttribute('aria-pressed','false');
       btn.setAttribute('aria-pressed','true');
-      theme=Number(btn.dataset.theme);paintCard();
+      theme=Number(btn.dataset.theme);paintCard();saveDraft();
       if(!reduced.matches) card.animate([{transform:'rotateY(60deg)',opacity:.45},{transform:'none',opacity:1}],320);
     };
   }
+  let swipeStart;
+  card.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch' || !event.isPrimary) return;
+    swipeStart={x:event.clientX,y:event.clientY};
+    card.setPointerCapture(event.pointerId);
+  });
+  card.addEventListener('pointercancel',()=>{swipeStart=null;});
+  card.addEventListener('pointerup',event=>{
+    if(!swipeStart || !event.isPrimary) return;
+    const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;
+    swipeStart=null;
+    if(Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.5)return;
+    const next=(theme+(dx<0?1:-1)+colors.length)%colors.length;
+    studio.querySelector('[data-theme="'+next+'"]').click();
+  });
   $('#suggest').onclick=()=>{
     const group=guestMessages[$('#audience').selectedIndex];
     const available=(group.length?group:wishes.map(w=>w[1])).filter(w=>w!==$('#message').value);
-    $('#message').value=available[Math.floor(Math.random()*available.length)];
+    replaceWish(available[Math.floor(Math.random()*available.length)]);
     paintCard();
   };
   function download(src){
@@ -326,6 +384,41 @@
   }
   const local = location.protocol==='file:';
   const fields=['recipient','sender','message'];
+  const draftKey='tet-2027.draft';
+  const draftToggle=$('#saveDraft');
+  const draftStyle=[$('#typeface'),$('#inkColor')];
+  function saveDraft(){
+    if(!draftToggle.checked) return;
+    try{
+      localStorage.setItem(draftKey,JSON.stringify({
+        values:fields.map(id=>$('#'+id).value),theme,
+        style:draftStyle.map(select=>select.selectedIndex)
+      }));
+    }catch{
+      draftToggle.checked=false;
+      $('#draftNote').textContent='Không lưu được bản nháp. Hãy kiểm tra bộ nhớ trình duyệt.';
+    }
+  }
+  draftToggle.onchange=()=>{
+    if(draftToggle.checked) return;
+    try{localStorage.removeItem(draftKey);}
+    catch{$('#draftNote').textContent='Không xóa được bản nháp. Hãy xóa dữ liệu trang trong trình duyệt.';}
+  };
+  function restoreDraft(){
+    let draft;
+    try{draft=JSON.parse(localStorage.getItem(draftKey));}catch{return;}
+    if(!draft || !Number.isInteger(draft.theme) || !colors[draft.theme] ||
+      !fields.every((id,i)=>typeof draft.values?.[i]==='string' && draft.values[i].length<=$('#'+id).maxLength) ||
+      !draftStyle.every((select,i)=>Number.isInteger(draft.style?.[i]) && select.options[draft.style[i]])) return;
+    fields.forEach((id,i)=>$('#'+id).value=draft.values[i]);
+    draftStyle.forEach((select,i)=>select.selectedIndex=draft.style[i]);
+    theme=draft.theme;
+    for(const btn of studio.querySelectorAll('[data-theme]')){
+      btn.setAttribute('aria-pressed',String(Number(btn.dataset.theme)===theme));
+    }
+    draftToggle.checked=true;
+  }
+  restoreDraft();
   if(local){
     $('#linkCard').textContent='Sao chép liên kết thử trên máy';
     $('#privacy').textContent='Liên kết này chỉ mở trên máy này. Để gửi ngay, hãy dùng ảnh PNG.';
@@ -508,14 +601,39 @@
     return {...readShort(code),photo:await loadImage(photo),signature:await loadImage(signature)};
   }
   const linkButton=$('#linkCard');
-  linkButton.onclick=async()=>{
+  const qrButton=$('#qrCard');
+  function showQr(url){
+    const qr=qrcode(0,'M');
+    qr.addData(url);
+    qr.make();
+    const n=qr.getModuleCount();
+    const canvas=document.createElement('canvas');
+    const unit=8;
+    canvas.width=canvas.height=(n+8)*unit;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='white';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#230507';
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++){
+      if(qr.isDark(y,x)) ctx.fillRect((x+4)*unit,(y+4)*unit,unit,unit);
+    }
+    $('#saveQr').href=$('#qrImage').src=canvas.toDataURL();
+    $('#qrBox').showModal();
+  }
+  linkButton.onclick=()=>shareLink(false);
+  qrButton.onclick=()=>shareLink(true);
+  async function shareLink(asQr){
+    if(asQr && (local || ['localhost','127.0.0.1','[::1]'].includes(location.hostname))){
+      $('#notice').textContent='Hãy mở trang công khai để tạo mã QR dùng được trên điện thoại khác.';
+      return;
+    }
     const snapshot=revision;
     const url=new URL(location.href);
     url.search='';
     $('#manualLink').hidden=true;
     const code=encodeCard();
     if(portrait||signed){
-      linkButton.disabled=true;
+      qrButton.disabled=linkButton.disabled=true;
       $('#notice').textContent='Đang tạo liên kết…';
       try{
         url.hash=await saveMedia(code);
@@ -523,8 +641,14 @@
       }catch{
         $('#notice').textContent='Không lưu được thiệp. Hãy kiểm tra mạng, dùng HTTPS hoặc tải ảnh PNG.';
         return;
-      }finally{linkButton.disabled=false;}
+      }finally{qrButton.disabled=linkButton.disabled=false;}
     }else url.hash=code;
+    if(asQr){
+      $('#notice').textContent='';
+      try{showQr(url.href);}
+      catch{$('#notice').textContent='Không tạo được mã QR. Hãy sao chép liên kết thiệp.';}
+      return;
+    }
     try{
       await navigator.clipboard.writeText(url.href);
       $('#notice').textContent='Đã sao chép liên kết ✓';
@@ -536,7 +660,7 @@
       input.select();
       $('#notice').textContent='Sao chép liên kết trong ô phía trên.';
     }
-  };
+  }
   const received=$('#received');
   const gift=$('#gift');
   const envelope=$('#openEnvelope'), opened=$('#openedCard'), writing=$('#writing');
@@ -648,7 +772,7 @@
       received.close();
       $('#recipient').value=values[1];
       $('#sender').value=values[0];
-      $('#message').value=replyText;
+      replaceWish(replyText);
       selectPanel('content');
       openStudio();
     };

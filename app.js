@@ -3,13 +3,26 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const midnight = Date.parse('2027-02-06T00:00:00+07:00');
 const digits = document.querySelectorAll('.clock b');
 let counting = false;
+let tickTimer;
+function updateFinalMinute(seconds){
+  const active = seconds > 0 && seconds <= 60;
+  const page = $('.page');
+  if(active && !page.classList.contains('last-minute')){
+    $('#caption').textContent = 'Phút cuối đón giao thừa';
+  }
+  page.classList.toggle('last-minute', active);
+  const overlay = $('#finalSeconds');
+  overlay.hidden = !active || seconds > 10;
+  if (!overlay.hidden) overlay.querySelector('strong').textContent = seconds;
+}
 function tick() {
   const t = Math.ceil((midnight - Date.now()) / 1000);
+  updateFinalMinute(t);
   if (t <= 0) {
     $('#caption').textContent = 'Chúc mừng năm mới Đinh Mùi!';
     $('.clock').style.display = 'none';
     $('#caption').style.marginBottom = '28px';
-    if (counting || Date.now()-midnight < 10000) celebrateMidnight();
+    if (!document.hidden && (counting || Date.now()-midnight < 10000)) celebrateMidnight();
     counting = false;
     return;
   }
@@ -19,9 +32,14 @@ function tick() {
       const next = String(v).padStart(2,'0');
       if (digits[i].textContent === next) return;
       digits[i].textContent = next;
-      if (!reduced.matches) digits[i].animate([{opacity:.4,transform:'perspective(180px) rotateX(-85deg)'},{opacity:1,transform:'none'}],260);
+      if (!reduced.matches && !document.hidden && heroVisible) {
+        digits[i].animate([
+          {opacity:.65,transform:'translateY(-.12em)'},
+          {opacity:1,transform:'none'}
+        ],{duration:220,easing:'ease-out'});
+      }
     });
-  setTimeout(tick, 1000 - Date.now()%1000);
+  tickTimer = setTimeout(tick, 1000 - Date.now()%1000);
 }
 
 const wishes = [
@@ -308,12 +326,16 @@ $('.page').addEventListener('pointermove',e=>{
   trail.push({x:e.pageX,y:e.pageY,t:performance.now(),drift:random()-.5});
 });
 let heroVisible=true;
-new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;}).observe($('.page'));
+new IntersectionObserver(([entry])=>{
+  if(heroVisible === entry.isIntersecting) return;
+  heroVisible=entry.isIntersecting;
+  toggleMotion();
+}).observe($('.page'));
 let ambientFrame,previous=0;
 function ambient(now){
-  if (reduced.matches) return;
+  if (reduced.matches || document.hidden || !heroVisible) return;
   ambientFrame=requestAnimationFrame(ambient);
-  if(!heroVisible || now-previous<(lightMode?48:30) || document.querySelector('dialog[open]') || $('.site').inert) return;
+  if(now-previous<(lightMode?48:30) || document.querySelector('dialog[open]') || $('.site').inert) return;
   previous=now;
   const t=now/1000;
   sky.clearRect(0,0,w,h);
@@ -355,7 +377,7 @@ function toggleMotion(){
   trail.length=0;
   backgroundShells.length=0;
   nextLaunch=0;
-  if(!reduced.matches) ambientFrame=requestAnimationFrame(ambient);
+  if(!reduced.matches && heroVisible && !document.hidden) ambientFrame=requestAnimationFrame(ambient);
 }
 // Each shell follows a timed ascent, then its sparks slow down under drag.
 let shells=[],frame=0;
@@ -451,13 +473,21 @@ function paintShells(show,active,now){
 }
 toggleMotion();
 reduced.addEventListener('change',toggleMotion);
+document.addEventListener('visibilitychange',()=>{
+  toggleMotion();
+  clearTimeout(tickTimer);
+  if (!document.hidden && counting) {
+    if(Date.now()-midnight >= 10000) counting=false;
+    tick();
+  }
+});
 $('#fireworks').onclick=()=>{
   if(reduced.matches) return launch(w*.5,h*.25);
   [[.25,.26],[.75,.32],[.49,.18],[.12,.41],[.84,.2],[.36,.3],[.6,.34],[.5,.29],[.5,.22]]
     .forEach(([x,y],i)=>launch(x*w,y*h,i*395+(i===8?880:0),i===8?5:i===7?3:i===2?4:i%3));
 };
 $('.page').addEventListener('click',e=>{
-  if(!e.target.closest('button,a') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
+  if(!e.target.closest('button,a,input') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
 });
 
 function celebrateMidnight(){
@@ -477,7 +507,24 @@ tick();
 // Start on load, or on the first gesture when audible autoplay is blocked.
 const audio = $('#soundtrack');
 const musicButton = $('#music');
-audio.volume = .38;
+const volume = $('#volume');
+const volumeKey = 'tet-2027.volume';
+try {
+  const saved=Number(localStorage.getItem(volumeKey));
+  if(saved>=1 && saved<=100)volume.value=saved;
+} catch {}
+function applyVolume(){
+  audio.volume=Number(volume.value)/100 * ($('#studio').open ? .45 : 1);
+}
+volume.oninput=applyVolume;
+volume.onchange=()=>{
+  try{localStorage.setItem(volumeKey,volume.value);}catch{}
+};
+new MutationObserver(applyVolume).observe($('#studio'),{attributes:true,attributeFilter:['open']});
+applyVolume();
+const musicKey = 'tet-2027.music';
+let musicEnabled = true;
+try { musicEnabled = localStorage.getItem(musicKey) !== 'off'; } catch {}
 
 function syncMusic() {
   const playing = !audio.paused;
@@ -504,12 +551,13 @@ audio.onplaying = () => {
 audio.onpause = syncMusic;
 musicButton.onclick = () => {
   stopRetrying();
-  audio.autoplay = false;
+  musicEnabled = audio.paused;
+  try { localStorage.setItem(musicKey, musicEnabled ? 'on' : 'off'); } catch {}
   if (audio.paused) playMusic();
   else audio.pause();
   syncMusic();
 };
-if (audio.paused) {
+if (musicEnabled && audio.paused) {
   document.addEventListener('click', retryMusic, true);
   document.addEventListener('touchend', retryMusic, {capture:true, passive:true});
   document.addEventListener('keydown', retryMusic, true);
