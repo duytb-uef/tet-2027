@@ -8,7 +8,18 @@
 .scene{transition:translate .6s ease-out}
 .actions button{box-shadow:inset 0 1px 1px #fff6bb,0 4px 0 #7c2307,0 9px 20px #39000066}
 .discover,.quick a{color:#ffe4a4;text-decoration:none;font:bold 14px Arial}
-.discover{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;padding:12px 20px;border-radius:30px;background:#540107cc;border:1px solid #ffcc7055}
+.discover{
+  position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;min-height:46px;white-space:nowrap;
+  padding:8px 14px 8px 22px;border-radius:30px;color:#701007;font-size:16px;
+  background:linear-gradient(110deg,#efb34c,#fff0b9 48%,#ffc659);
+  border:1px solid #ffebb4;box-shadow:inset 0 -3px #bc591935,0 5px 16px #41000388
+}
+.discover span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#801108;color:#ffe69a}
+.discover:hover{filter:brightness(1.08)}
+.discover:focus-visible,.quick a:focus-visible{outline:3px solid white;outline-offset:4px}
+#music,#fireworks,.festival form button{min-width:44px;min-height:44px}
+.clock b{font-variant-numeric:tabular-nums}
 #explore{
   text-align:center;padding:clamp(50px,8vw,100px) max(4vw,env(safe-area-inset-left)) 20px;
   background:radial-gradient(ellipse at 50% 48%,#b5130c,transparent 72%),linear-gradient(#490006,#790407 70%,#510005);
@@ -36,6 +47,8 @@ footer{position:static;background:#510005;padding:40px 0 max(24px,env(safe-area-
 }
 .festival form button{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;justify-content:center;font-size:24px}
 .festival .season{font-size:11px}
+.fromGame{margin:0 auto;padding:12px 16px;color:#ffe3a3;font-size:14px}
+.fromGame[hidden]{display:none}
 .festival h2{font-size:31px;margin:18px auto}
 .festival p:not(.season){margin:12px auto;font:16px/1.45 Arial}
 .festival [role=status]{min-height:4.35em;max-width:340px}
@@ -79,7 +92,7 @@ footer{position:static;background:#510005;padding:40px 0 max(24px,env(safe-area-
   .festival form button{top:calc(10px + env(safe-area-inset-top))}
 }
 @media(orientation:landscape) and (max-height:520px){
-  .discover{left:auto;right:10px;transform:none;padding:8px}
+  .discover{left:auto;right:10px;transform:none;padding:6px 12px;font-size:14px;gap:6px}
   .rim{width:210px}
   .festival .art{width:120px}
 }
@@ -92,4 +105,44 @@ footer{position:static;background:#510005;padding:40px 0 max(24px,env(safe-area-
   .brush{animation:goldLight 5s ease-in-out infinite}
   @keyframes unfold{from{opacity:0;translate:0 24px}}
   @keyframes goldLight{50%{filter:drop-shadow(0 0 9px #ffc04388) brightness(1.13)}}
+}
+
+#volume{width:88px;accent-color:#ffdc8a;cursor:pointer}
+@media(max-width:760px){#volume{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  #music.playing .on{animation:soundPulse 1.4s ease-in-out infinite}
+  @keyframes soundPulse{50%{opacity:.45}}
+}
+/* The clock remains the accessible timer during the full-screen countdown. */
+.page.last-minute{background:radial-gradient(ellipse at 65% 70%,#741432,#170c2e 72%)}
+.last-minute .scene{filter:brightness(.62) saturate(.8) hue-rotate(-24deg)}
+.last-minute .clock div{background:linear-gradient(#4b1938,#190d31) padding-box,linear-gradient(#ffdf92,#c06432) border-box}
+#finalSeconds:not([hidden]),#midnightShow:not([hidden]){
+  position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:2vh;pointer-events:none;
+  background:radial-gradient(ellipse at center,#90271d 0%,#450c24 50%,#110b28 100%)
+}
+#finalSeconds span{letter-spacing:.22em;text-transform:uppercase;font:bold clamp(13px,3vw,22px) Arial;color:#ffda86}
+#finalSeconds strong{font:bold min(50vw,48dvh)/1 Georgia,serif;color:#ffe4a1;text-shadow:0 0 54px #ffad3770}
+.page:has(#midnightShow:not([hidden])) #show{position:fixed;z-index:13}
+#dates [role=status]{white-space:pre-line}
+.dates button[aria-current=date]{outline:2px solid #fff1a5;outline-offset:1px;text-decoration:underline}
+#flight{background:radial-gradient(ellipse at 50% 100%,#e68737,#742030 34%,#201434 70%,#080921)}
+#flight::before{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 15% 25%,#ffdfab,transparent) 0 0/71px 93px,radial-gradient(1px 1px at 73% 42%,white,transparent) 0 0/119px 137px}
+#flight p{z-index:1;text-shadow:0 2px 6px #380421,0 0 32px #ffb957}
+.festival.won [role=status]{color:#ffeaab}
+@media(prefers-reduced-motion:no-preference){
+  .scene{transition:filter 2s,translate .6s ease-out}
+  .packet.chosen .stamp{animation:sealGlow .55s ease-out}
+  @keyframes sealGlow{65%{box-shadow:0 0 32px 16px #ffd760;scale:1.18}}
+  .festival.won [role=status]{animation:revealWish .42s ease-out}
+  @keyframes revealWish{from{opacity:.2;translate:0 8px}}
+  #spin:has(.play:disabled) .rim:after{transform-origin:50% 0;animation:pinTick .15s ease-in-out infinite}
+  @keyframes pinTick{50%{rotate:-17deg}}
+  #spin.won .wheel{box-shadow:0 0 24px #ffbd4d99}
+  #oracle.won .oracle-stick{filter:drop-shadow(0 0 6px #ffcb65)}
+}
+@media(prefers-reduced-motion:reduce){
+  #midnightShow:not([hidden]),.packet,.packet.chosen{animation:none}
+  .chosen .fold{transition:none}
 }

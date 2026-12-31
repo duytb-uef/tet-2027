@@ -19,7 +19,10 @@
 
   document.querySelectorAll('[data-open]').forEach(button => {
     const target = document.getElementById(button.dataset.open);
-    if (target instanceof HTMLDialogElement) button.onclick = () => target.showModal();
+    if (target instanceof HTMLDialogElement) button.onclick = () => {
+      if(target.id === 'dates') markToday();
+      target.showModal();
+    };
   });
 
   const fortunes = [
@@ -88,10 +91,14 @@
   function game(id, options, animate) {
     const dialog = $(id);
     const play = dialog.querySelector('.play');
+    const compose = dialog.querySelector('.fromGame');
     const result = dialog.querySelector('[role=status]');
     const hint = result.textContent;
     let animations = [];
     dialog.addEventListener('close', () => {
+      compose.hidden = true;
+      compose.value = '';
+      dialog.classList.remove('won');
       animations.forEach(animation => animation.cancel());
       const flight = dialog.querySelector('.oracle-flight');
       if (flight) flight.hidden = true;
@@ -99,6 +106,8 @@
       result.textContent = hint;
     });
     play.onclick = async () => {
+      compose.hidden = true;
+      dialog.classList.remove('won');
       play.disabled = true;
       result.textContent = 'Đang xin lộc…';
       const index = Math.floor(Math.random()*options.length);
@@ -107,6 +116,9 @@
       try { await Promise.all(animations.map(animation => animation.finished)); }
       catch { return; }
       result.textContent = label + ' · ' + message;
+      dialog.classList.add('won');
+      compose.value = message;
+      compose.hidden = false;
       play.disabled = false;
     };
   }
@@ -130,6 +142,25 @@
     label.textContent = day;
     grid.append(label);
   }
+  const traditions = {
+    5:'Cùng gia đình dọn bếp và chuẩn bị lễ tiễn ông Táo.',
+    11:'Quây quần bên mâm cơm tất niên và đón giao thừa.',
+    12:'Chúc Tết ông bà, cha mẹ và mừng tuổi trẻ nhỏ.',
+    13:'Ghé thăm họ hàng, cùng nhau thưởng trà và bánh mứt.',
+    14:'Gửi lời tri ân đến thầy cô đầu xuân.',
+    26:'Cùng gia đình đón đêm trăng tròn đầu tiên của năm.'
+  };
+  function markToday(){
+    const key = today();
+    let current;
+    for(const day of grid.querySelectorAll('button')){
+      if(day.dataset.date === key){
+        day.setAttribute('aria-current','date');
+        current = day;
+      }else day.removeAttribute('aria-current');
+    }
+    (current || grid.querySelector('[data-date="2027-02-06"]')).click();
+  }
   // Five full weeks starting Monday 25 January. Tết falls on 6 February.
   for (let i=0; i<35; i++) {
     const solar = i<7 ? i+25 : i-6;
@@ -137,6 +168,7 @@
     const description = solar + (i<7?' tháng 1':' tháng 2') + ' · ' +
       lunar + (i<12?' tháng Chạp':' tháng Giêng') + (holidays[i]?' · '+holidays[i]:'');
     const day = document.createElement('button');
+    day.dataset.date = new Date(Date.UTC(2027,0,25+i)).toISOString().slice(0,10);
     day.setAttribute('aria-label', description);
     day.setAttribute('aria-pressed','false');
     if (holidays[i]) day.className = 'holiday';
@@ -144,7 +176,8 @@
     day.onclick = () => {
       grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
       day.setAttribute('aria-pressed','true');
-      $('#dates [role=status]').textContent = description;
+      const prefix = day.hasAttribute('aria-current') ? 'Hôm nay · ' : '';
+      $('#dates [role=status]').textContent = prefix + description + (traditions[i] ? '\n'+traditions[i] : '');
     };
     grid.append(day);
     if (i===12) day.click();

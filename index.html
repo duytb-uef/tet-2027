@@ -17,16 +17,17 @@
 <meta property="og:image:alt" content="Tết 2027 với dê vàng và hoa mai trên nền đỏ">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="./style.css?v=tet5">
-<link rel="stylesheet" href="./thiep.css?v=studio4">
+<link rel="stylesheet" href="./thiep.css?v=issue9">
 <link rel="stylesheet" href="./giao-thua.css?v=do">
 <link rel="stylesheet" href="./le-hoi.css">
 <link rel="stylesheet" href="./li-xi.css">
 <link rel="preload" as="image" href="./dinh-mui.webp">
-<script defer src="./app.js?v=xuan27"></script>
-<script defer src="./thiep.js?v=studio5"></script>
+<script defer src="./app.js?v=issue9"></script>
+<script defer src="./vendor/qrcode.js"></script>
+<script defer src="./thiep.js?v=issue9"></script>
 <script defer src="./giao-thua.js?v=xuan27"></script>
-<link rel="stylesheet" href="./kham-pha.css">
-<script defer src="./kham-pha.js"></script>
+<link rel="stylesheet" href="./kham-pha.css?v=issue9">
+<script defer src="./kham-pha.js?v=issue9"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -54,10 +55,11 @@
 <path class="off" d="m16 10 5 5m0-5-5 5"/>
 </svg>
 </button>
+<input id="volume" type="range" min="1" max="100" value="38" aria-label="Âm lượng nhạc nền">
 <button id="fireworks"><svg viewBox="0 0 24 24"><use href="#fire"/></svg> Bắn pháo hoa</button>
 </div>
 </header>
-<audio id="soundtrack" src="./nhac-tet-2027.m4a" preload="auto" autoplay loop hidden></audio>
+<audio id="soundtrack" src="./nhac-tet-2027.m4a?v=197350dc" preload="auto" loop hidden></audio>
 <main>
 <section>
 <div class="year">Xuân Đinh Mùi</div>
@@ -87,7 +89,8 @@
 </section>
 
 </main>
-<a class="discover" href="#explore">Khám phá Tết Việt ↓</a>
+<a class="discover" href="#explore">Khám phá Tết Việt <span aria-hidden="true">↓</span></a>
+<div id="finalSeconds" hidden aria-hidden="true"><span>Đón Xuân Đinh Mùi</span><strong></strong><span>2027</span></div>
 <div id="midnightShow" hidden role="status"><span>Xuân Đinh Mùi</span><strong>Chúc mừng năm mới!</strong><span>2027</span></div>
 <canvas id="show" aria-hidden="true"></canvas>
 </div>
@@ -118,6 +121,7 @@
 </div>
 <p role="status">Nghĩ về một điều bạn mong ước rồi lắc ống quẻ.</p>
 <button class="play">Lắc ống quẻ</button>
+<button class="fromGame" hidden>Tạo thiệp với lời nhắn này</button>
 </dialog>
 <dialog class="festival" id="spin" aria-labelledby="spinTitle">
 <form method="dialog"><button aria-label="Đóng">×</button></form>
@@ -126,6 +130,7 @@
 <div class="rim"><div class="wheel" aria-hidden="true"></div></div>
 <p role="status">Quay để nhận một lời chúc đầu năm. Lộc chỉ mang ý nghĩa tượng trưng.</p>
 <button class="play">Quay nhận lộc</button>
+<button class="fromGame" hidden>Tạo thiệp với lời chúc này</button>
 </dialog>
 <dialog class="festival" id="dates" aria-labelledby="datesTitle">
 <form method="dialog"><button aria-label="Đóng">×</button></form>
@@ -200,17 +205,31 @@
 <div class="media-row">
 <select id="audience" aria-label="Gợi ý lời chúc theo người nhận"><option>Tất cả</option><option>Gia đình</option><option>Bạn bè</option><option>Người yêu</option><option>Đồng nghiệp</option></select>
 <button id="suggest">↻ Đổi lời chúc</button>
-</div></div>
+</div>
+<button id="undoWish" hidden>↶ Khôi phục lời chúc trước</button>
+<label class="draft-option"><input id="saveDraft" type="checkbox"> Lưu nháp trên máy này</label>
+<small id="draftNote">Chỉ lưu tên, lời chúc và kiểu thiệp. Bỏ chọn để xóa bản nháp.</small>
+</div>
 <div class="exports">
 <button id="download">Tải ảnh PNG ↓</button>
 <button id="shareCard" hidden>Chia sẻ ảnh</button>
 </div>
+<div class="send-row">
 <button id="linkCard">Sao chép liên kết thiệp</button>
+<button id="qrCard">Mã QR</button>
+</div>
 <input id="manualLink" readonly hidden aria-label="Liên kết thiệp">
 <small id="privacy">Ai có liên kết cũng đọc được tên và lời chúc.</small>
 <p role="status" id="notice"></p>
 </div>
 </div>
+</dialog>
+<dialog id="qrBox" class="festival" aria-labelledby="qrTitle">
+<form method="dialog"><button aria-label="Đóng">×</button></form>
+<h2 id="qrTitle">Quét mã để mở thiệp</h2>
+<img id="qrImage" alt="Mã QR chứa liên kết thiệp">
+<p>Ai có mã này cũng đọc được thiệp. Chỉ gửi cho người bạn tin tưởng.</p>
+<a id="saveQr" download="Thiep-Tet-2027-QR.png">Tải mã QR</a>
 </dialog>
 <dialog id="received" aria-label="Thiệp chúc Tết được gửi cho bạn">
 <button id="closeReceived" aria-label="Đóng">×</button>
